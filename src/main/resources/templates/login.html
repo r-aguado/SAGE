@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAGE - Iniciar sesión</title>
+    <link rel="stylesheet" href="/css/login.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="container">
+    <div class="login-box">
+        <div class="title-section">
+            <h1>SAGE</h1>
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="input-group">
+                <label>Usuario</label>
+                <input type="text" name="username" required>
+            </div>
+
+            <div class="input-group">
+                <label>Contraseña</label>
+                <input type="password" name="password" id="password" required>
+                <i class="fas fa-eye toggle-password" id="togglePassword"></i>
+            </div>
+
+            <div class="options">
+                <label class="checkbox">
+                    <input type="checkbox" id="remember">
+                    <span>Recordarme</span>
+                </label>
+            </div>
+
+            <button type="submit">Iniciar sesión</button>
+
+            <div th:if="${param.error}" class="error">
+                Usuario o contraseña incorrectos.
+            </div>
+            <div th:if="${param.logout}" class="success">
+                Sesión cerrada correctamente.
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.getElementById('togglePassword').addEventListener('click', function() {
+        const password = document.getElementById('password');
+        const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+        password.setAttribute('type', type);
+        this.classList.toggle('fa-eye');
+        this.classList.toggle('fa-eye-slash');
+    });
+</script>
+</body>
+</html>
