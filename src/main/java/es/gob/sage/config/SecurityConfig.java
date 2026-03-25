@@ -18,6 +18,7 @@ public class SecurityConfig {
         http
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
+                // Recursos públicos
                 .requestMatchers(
                     "/login",
                     "/css/**",
@@ -27,11 +28,30 @@ public class SecurityConfig {
                     "/**/*.png",
                     "/**/*.ico"
                 ).permitAll()
+
+                // Solo ADMIN
+                .requestMatchers("/admin/**").hasRole("ADMIN")
+
+                // ADMIN y CONSULTOR — rutas de escritura
+                .requestMatchers(
+                    "/wizard/**",
+                    "/nueva-autorizacion/**",
+                    "/mantenimiento/modelos/editar",
+                    "/mantenimiento/modelos/borrar",
+                    "/mantenimiento/permisos/editar",
+                    "/mantenimiento/permisos/borrar",
+                    "/mantenimiento/vias/editar",
+                    "/mantenimiento/vias/borrar",
+                    "/mantenimiento/autorizaciones/editar",
+                    "/mantenimiento/autorizaciones/borrar"
+                ).hasAnyRole("ADMIN", "CONSULTOR")
+
+                // Todo lo demás requiere estar autenticado
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form
                 .loginPage("/login")
-                .defaultSuccessUrl("/wizard/paso1", true)
+                .defaultSuccessUrl("/dashboard", true)
                 .failureUrl("/login?error")
                 .permitAll()
             )

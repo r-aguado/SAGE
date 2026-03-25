@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
-	  <head>
-	      <meta charset="UTF-8"/>
-	      <title>SAGE — Mantenimiento de tablas</title>
-	      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
-	      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
-	      <link rel="stylesheet" th:href="@{/css/navbar.css}"/>
-	      <link rel="stylesheet" th:href="@{/css/mantenimiento.css}"/>
-	  </head>
+<head>
+    <meta charset="UTF-8"/>
+    <title>SAGE — Mantenimiento de tablas</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}"/>
+    <link rel="stylesheet" th:href="@{/css/mantenimiento.css}"/>
+</head>
 <body>
 
 <nav th:replace="~{fragments/navbar :: navbar('mantenimiento')}"></nav>
@@ -87,7 +87,7 @@
                     <tr>
                         <th>ID</th>
                         <th>Descripción</th>
-                        <th>Acciones</th>
+                        <th sec:authorize="hasAnyRole('ADMIN', 'CONSULTOR')">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -102,7 +102,7 @@
                     <tr th:each="m : ${modelos}">
                         <td class="col-id" th:text="${m.id}"></td>
                         <td class="truncado" th:text="${m.desModelo}"></td>
-                        <td class="col-acciones">
+                        <td class="col-acciones" sec:authorize="hasAnyRole('ADMIN', 'CONSULTOR')">
                             <button class="btn-editar"
                                     th:data-id="${m.id}"
                                     th:data-des="${m.desModelo}"
@@ -135,7 +135,7 @@
                         <th>Residencia</th>
                         <th>Vía Defecto</th>
                         <th>Reglamento</th>
-                        <th>Acciones</th>
+                        <th sec:authorize="hasAnyRole('ADMIN', 'CONSULTOR')">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -160,7 +160,7 @@
                         </td>
                         <td th:text="${p.viaDefecto ?: '—'}"></td>
                         <td th:text="${p.reglamento ?: '—'}"></td>
-                        <td class="col-acciones">
+                        <td class="col-acciones" sec:authorize="hasAnyRole('ADMIN', 'CONSULTOR')">
                             <button class="btn-editar"
                                     th:data-id="${p.id}"
                                     th:data-des="${p.desPermiso}"
@@ -193,7 +193,7 @@
                     <tr>
                         <th>ID</th>
                         <th>Descripción</th>
-                        <th>Acciones</th>
+                        <th sec:authorize="hasAnyRole('ADMIN', 'CONSULTOR')">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -208,7 +208,7 @@
                     <tr th:each="v : ${vias}">
                         <td class="col-id" th:text="${v.id}"></td>
                         <td class="truncado" th:text="${v.desViaAcceso}"></td>
-                        <td class="col-acciones">
+                        <td class="col-acciones" sec:authorize="hasAnyRole('ADMIN', 'CONSULTOR')">
                             <button class="btn-editar"
                                     th:data-id="${v.id}"
                                     th:data-des="${v.desViaAcceso ?: ''}"
@@ -243,7 +243,7 @@
                         <th>Silencio</th>
                         <th>Duración</th>
                         <th>Trabaja</th>
-                        <th>Acciones</th>
+                        <th sec:authorize="hasAnyRole('ADMIN', 'CONSULTOR')">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -267,7 +267,7 @@
                             <span th:classappend="${a.autorizaTrabajar == 'S'} ? ' s' : ' n'"
                                   class="badge-sn" th:text="${a.autorizaTrabajar ?: 'N'}"></span>
                         </td>
-                        <td class="col-acciones">
+                        <td class="col-acciones" sec:authorize="hasAnyRole('ADMIN', 'CONSULTOR')">
                             <button class="btn-editar"
                                     th:data-cod="${a.codMeyss}"
                                     th:data-permiso="${a.idPermiso ?: ''}"
