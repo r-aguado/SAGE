@@ -1,0 +1,337 @@
+/* ═══════════════════════════════════════════════════════════
+   SAGE — Wizard CSS
+   Paleta institucional AGE: #005EA5
+═══════════════════════════════════════════════════════════ */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f0f4f8;
+    color: #1a1a1a;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ─── HEADER ─────────────────────────────────────────────── */
+.wizard-header {
+    background-color: #005EA5;
+    color: white;
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.wizard-header img {
+    height: 48px;
+}
+
+.wizard-header h1 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.wizard-header span {
+    font-size: 0.85rem;
+    opacity: 0.8;
+    margin-left: auto;
+}
+
+/* ─── BARRA DE PROGRESO ──────────────────────────────────── */
+.wizard-progress {
+    background-color: #e8f0f8;
+    padding: 20px 32px;
+    border-bottom: 1px solid #c8d8e8;
+}
+
+.progress-steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    position: relative;
+}
+
+.step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: 60%;
+    width: 80%;
+    height: 2px;
+    background-color: #c8d8e8;
+    z-index: 0;
+}
+
+.step.completado:not(:last-child)::after {
+    background-color: #005EA5;
+}
+
+.step-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #c8d8e8;
+    color: #666;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    z-index: 1;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.step.activo .step-circle {
+    background-color: #005EA5;
+    color: white;
+    box-shadow: 0 0 0 4px rgba(0, 94, 165, 0.2);
+}
+
+.step.completado .step-circle {
+    background-color: #2e7d32;
+    color: white;
+}
+
+.step-label {
+    font-size: 0.72rem;
+    color: #666;
+    text-align: center;
+    font-weight: 500;
+}
+
+.step.activo .step-label {
+    color: #005EA5;
+    font-weight: 700;
+}
+
+.step.completado .step-label {
+    color: #2e7d32;
+}
+
+/* ─── CONTENIDO PRINCIPAL ────────────────────────────────── */
+.wizard-body {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+.wizard-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    padding: 40px;
+    width: 100%;
+    max-width: 600px;
+}
+
+.wizard-card h2 {
+    font-size: 1.4rem;
+    color: #005EA5;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.wizard-card .subtitulo {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+/* ─── INFO EXCEL CARGADO ─────────────────────────────────── */
+.excel-info {
+    background-color: #e8f5e9;
+    border: 1px solid #a5d6a7;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: #2e7d32;
+}
+
+/* ─── UPLOAD AREA ────────────────────────────────────────── */
+.upload-area {
+    border: 2px dashed #b0c4d8;
+    border-radius: 10px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-bottom: 24px;
+    background-color: #f8fbff;
+}
+
+.upload-area:hover {
+    border-color: #005EA5;
+    background-color: #e8f0f8;
+}
+
+.upload-area i {
+    font-size: 2.5rem;
+    color: #005EA5;
+    margin-bottom: 12px;
+    display: block;
+}
+
+.upload-area p {
+    color: #555;
+    font-size: 0.9rem;
+}
+
+.upload-area input[type="file"] {
+    display: none;
+}
+
+.upload-area label {
+    cursor: pointer;
+    display: block;
+}
+
+/* ─── ALERTAS ────────────────────────────────────────────── */
+.alerta-error {
+    background-color: #fdecea;
+    border: 1px solid #f5c6cb;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    color: #c62828;
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.alerta-ok {
+    background-color: #e8f5e9;
+    border: 1px solid #a5d6a7;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    color: #2e7d32;
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ─── BOTONES ────────────────────────────────────────────── */
+.wizard-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+}
+
+.btn-primary {
+    background-color: #005EA5;
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.2s ease;
+    text-decoration: none;
+}
+
+.btn-primary:hover {
+    background-color: #004a84;
+}
+
+.btn-secondary {
+    background-color: white;
+    color: #005EA5;
+    border: 2px solid #005EA5;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.btn-secondary:hover {
+    background-color: #e8f0f8;
+}
+
+/* ─── RESUMEN FINAL ──────────────────────────────────────── */
+.resumen-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.resumen-item {
+    background-color: #f8fbff;
+    border: 1px solid #c8d8e8;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+}
+
+.resumen-item i {
+    font-size: 1.8rem;
+    color: #005EA5;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.resumen-item .numero {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #005EA5;
+}
+
+.resumen-item .etiqueta {
+    font-size: 0.8rem;
+    color: #666;
+    margin-top: 4px;
+}
+
+/* ─── FOOTER ─────────────────────────────────────────────── */
+.wizard-footer {
+    background-color: #003d6e;
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    padding: 12px;
+    font-size: 0.78rem;
+}

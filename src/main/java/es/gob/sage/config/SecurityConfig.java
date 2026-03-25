@@ -18,12 +18,20 @@ public class SecurityConfig {
         http
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/login", "/dashboard", "/config-test", "/carga-excel", "/css/**", "/js/**", "/images/**", "/fonts/**", "/**/*.html", "/**/*.css", "/**/*.js", "/**/*.png", "/**/*.ico").permitAll()
+                .requestMatchers(
+                    "/login",
+                    "/css/**",
+                    "/js/**",
+                    "/images/**",
+                    "/fonts/**",
+                    "/**/*.png",
+                    "/**/*.ico"
+                ).permitAll()
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form
                 .loginPage("/login")
-                .defaultSuccessUrl("/dashboard", true)
+                .defaultSuccessUrl("/wizard/paso1", true)
                 .failureUrl("/login?error")
                 .permitAll()
             )
@@ -32,7 +40,6 @@ public class SecurityConfig {
                 .logoutSuccessUrl("/login?logout")
                 .permitAll()
             );
-
         return http.build();
     }
 

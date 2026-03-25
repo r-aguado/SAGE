@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head>
+    <meta charset="UTF-8"/>
+    <title>SAGE — Paso 2: Seleccionar tablas</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}"/>
+    <link rel="stylesheet" th:href="@{/css/wizard.css}"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        .tabla-opciones { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+        .tabla-opcion { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border: 2px solid #c8d8e8; border-radius: 10px; cursor: pointer; transition: all 0.2s ease; background-color: #f8fbff; }
+        .tabla-opcion:hover { border-color: #005EA5; background-color: #e8f0f8; }
+        .tabla-opcion input[type="checkbox"] { width: 20px; height: 20px; accent-color: #005EA5; cursor: pointer; flex-shrink: 0; }
+        .tabla-opcion.seleccionada { border-color: #005EA5; background-color: #e8f0f8; }
+        .tabla-opcion-icon { font-size: 1.4rem; color: #005EA5; width: 32px; text-align: center; }
+        .tabla-opcion-texto h4 { font-size: 0.95rem; font-weight: 600; color: #1a1a1a; margin-bottom: 2px; }
+        .tabla-opcion-texto p { font-size: 0.78rem; color: #888; }
+        .seleccionar-todos { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #005EA5; cursor: pointer; margin-bottom: 16px; font-weight: 600; }
+        .seleccionar-todos:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<nav th:replace="~{fragments/navbar :: navbar('carga-masiva')}"></nav>
+
+<div class="wizard-progress">
+    <div class="progress-steps">
+        <div class="step completado">
+            <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+            <div class="step-label">Cargar Excel</div>
+        </div>
+        <div class="step activo">
+            <div class="step-circle">2</div>
+            <div class="step-label">Selección</div>
+        </div>
+        <div class="step"><div class="step-circle">3</div><div class="step-label">Modelos</div></div>
+        <div class="step"><div class="step-circle">4</div><div class="step-label">Permisos</div></div>
+        <div class="step"><div class="step-circle">5</div><div class="step-label">Vías de Acceso</div></div>
+        <div class="step"><div class="step-circle">6</div><div class="step-label">Autorizaciones</div></div>
+    </div>
+</div>
+
+<main class="wizard-body">
+    <div class="wizard-card">
+        <h2><i class="fa-solid fa-list-check"></i> Seleccionar tablas a cargar</h2>
+        <p class="subtitulo">Elige qué tablas quieres actualizar desde el fichero Excel.</p>
+        <div class="excel-info">
+            <i class="fa-solid fa-file-excel"></i>
+            <span>Fichero cargado: <strong th:text="${excelNombre}">fichero.xlsx</strong></span>
+        </div>
+        <div class="alerta-error" th:if="${error}">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span th:text="${error}">Error.</span>
+        </div>
+        <form th:action="@{/wizard/paso2}" method="post" id="seleccionForm">
+            <div class="seleccionar-todos" id="toggleTodos">
+                <i class="fa-solid fa-square-check"></i> Seleccionar todas
+            </div>
+            <div class="tabla-opciones">
+                <label class="tabla-opcion"><input type="checkbox" name="tablas" value="modelos" id="chk-modelos"/>
+                    <div class="tabla-opcion-icon"><i class="fa-solid fa-table"></i></div>
+                    <div class="tabla-opcion-texto"><h4>Modelos</h4><p>Carga los modelos desde las hojas del Excel</p></div>
+                </label>
+                <label class="tabla-opcion"><input type="checkbox" name="tablas" value="permisos"/>
+                    <div class="tabla-opcion-icon"><i class="fa-solid fa-id-card"></i></div>
+                    <div class="tabla-opcion-texto"><h4>Permisos</h4><p>Carga los permisos y sus configuraciones</p></div>
+                </label>
+                <label class="tabla-opcion"><input type="checkbox" name="tablas" value="vias"/>
+                    <div class="tabla-opcion-icon"><i class="fa-solid fa-road"></i></div>
+                    <div class="tabla-opcion-texto"><h4>Vías de Acceso</h4><p>Carga las vías de acceso disponibles</p></div>
+                </label>
+                <label class="tabla-opcion"><input type="checkbox" name="tablas" value="autorizaciones"/>
+                    <div class="tabla-opcion-icon"><i class="fa-solid fa-stamp"></i></div>
+                    <div class="tabla-opcion-texto"><h4>Autorizaciones</h4><p>Carga todas las autorizaciones del Excel</p></div>
+                </label>
+            </div>
+            <div class="wizard-actions">
+                <a th:href="@{/wizard/paso1}" class="btn-secondary"><i class="fa-solid fa-arrow-left"></i> Atrás</a>
+                <button type="submit" class="btn-primary"><i class="fa-solid fa-arrow-right"></i> Siguiente</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer class="wizard-footer">Administración General del Estado — SAGE v1.0</footer>
+
+<script>
+    document.querySelectorAll('.tabla-opcion input[type="checkbox"]').forEach(chk => {
+        chk.addEventListener('change', function () {
+            this.closest('.tabla-opcion').classList.toggle('seleccionada', this.checked);
+        });
+    });
+    let todosSeleccionados = false;
+    document.getElementById('toggleTodos').addEventListener('click', function () {
+        todosSeleccionados = !todosSeleccionados;
+        document.querySelectorAll('.tabla-opcion input[type="checkbox"]').forEach(chk => {
+            chk.checked = todosSeleccionados;
+            chk.closest('.tabla-opcion').classList.toggle('seleccionada', todosSeleccionados);
+        });
+        this.innerHTML = todosSeleccionados
+            ? '<i class="fa-solid fa-square-minus"></i> Deseleccionar todas'
+            : '<i class="fa-solid fa-square-check"></i> Seleccionar todas';
+    });
+</script>
+</body>
+</html>

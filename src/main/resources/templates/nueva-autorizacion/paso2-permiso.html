@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head>
+    <meta charset="UTF-8"/>
+    <title>SAGE — Nueva Autorización: Permiso</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}"/>
+    <link rel="stylesheet" th:href="@{/css/wizard.css}"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        .selector-grupo { margin-bottom: 24px; }
+        .selector-grupo label { display: block; font-size: 0.85rem; font-weight: 600; color: #444; margin-bottom: 6px; }
+        .selector-grupo select, .selector-grupo input[type="text"] { width: 100%; padding: 10px 14px; border: 1.5px solid #c8d8e8; border-radius: 8px; font-size: 0.9rem; font-family: 'Inter', sans-serif; color: #1a1a1a; background-color: #f8fbff; transition: border-color 0.2s; }
+        .selector-grupo select:focus, .selector-grupo input[type="text"]:focus { outline: none; border-color: #005EA5; background-color: white; }
+        .separador { display: flex; align-items: center; gap: 12px; margin: 24px 0; color: #999; font-size: 0.8rem; font-weight: 600; }
+        .separador::before, .separador::after { content: ''; flex: 1; height: 1px; background-color: #ddd; }
+        .crear-nuevo { background-color: #f8fbff; border: 1.5px dashed #c8d8e8; border-radius: 10px; padding: 20px; display: none; }
+        .crear-nuevo.visible { display: block; }
+        .crear-nuevo h4 { font-size: 0.9rem; color: #005EA5; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .toggle-crear { background: none; border: 2px solid #005EA5; color: #005EA5; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s; margin-top: 10px; }
+        .toggle-crear:hover { background-color: #e8f0f8; }
+        .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #888; margin-bottom: 20px; }
+        .breadcrumb span.activo { color: #005EA5; font-weight: 600; }
+        .sn-grupo { display: flex; gap: 16px; }
+        .sn-grupo label { display: flex; align-items: center; gap: 6px; font-weight: 500; cursor: pointer; }
+        .badge-seleccion { background-color: #e8f0f8; border: 1px solid #c8d8e8; border-radius: 8px; padding: 10px 16px; font-size: 0.85rem; color: #005EA5; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+    </style>
+</head>
+<body>
+
+<nav th:replace="~{fragments/navbar :: navbar('nueva-autorizacion')}"></nav>
+
+<div class="wizard-progress">
+    <div class="progress-steps">
+        <div class="step completado"><div class="step-circle"><i class="fa-solid fa-check"></i></div><div class="step-label">Modelo</div></div>
+        <div class="step activo"><div class="step-circle">2</div><div class="step-label">Permiso</div></div>
+        <div class="step"><div class="step-circle">3</div><div class="step-label">Vía de Acceso</div></div>
+        <div class="step"><div class="step-circle">4</div><div class="step-label">Datos</div></div>
+        <div class="step"><div class="step-circle">5</div><div class="step-label">Confirmar</div></div>
+    </div>
+</div>
+
+<main class="wizard-body">
+    <div class="wizard-card">
+        <div class="breadcrumb">
+            <i class="fa-solid fa-plus-circle"></i><span>Nueva Autorización</span>
+            <i class="fa-solid fa-chevron-right"></i><span class="activo">Paso 2 — Permiso</span>
+        </div>
+        <h2><i class="fa-solid fa-id-card"></i> Seleccionar Permiso</h2>
+        <p class="subtitulo">Selecciona un permiso existente o crea uno nuevo para esta autorización.</p>
+        <div class="badge-seleccion">
+            <i class="fa-solid fa-table"></i> Modelo: <strong th:text="${idModelo}">—</strong>
+            <a th:href="@{/nueva-autorizacion/paso1}" style="margin-left:auto; font-size:0.78rem;"><i class="fa-solid fa-pen"></i> Cambiar</a>
+        </div>
+        <div class="alerta-error" th:if="${error}">
+            <i class="fa-solid fa-circle-exclamation"></i><span th:text="${error}">Error.</span>
+        </div>
+        <form th:action="@{/nueva-autorizacion/paso2}" method="post" id="formPaso2">
+            <input type="hidden" name="accion" id="accionInput" value="seleccionar"/>
+            <div class="selector-grupo">
+                <label for="idPermiso">Permiso existente</label>
+                <select name="idPermiso" id="idPermiso">
+                    <option value="">— Selecciona un permiso —</option>
+                    <option th:each="p : ${permisos}" th:value="${p.id}" th:text="${p.id} + ' — ' + ${p.desPermiso}" th:selected="${p.id == permisoSeleccionado}"></option>
+                </select>
+            </div>
+            <button type="button" class="toggle-crear" id="btnToggleCrear" onclick="toggleCrear()">
+                <i class="fa-solid fa-plus"></i> Crear nuevo permiso
+            </button>
+            <div class="separador" id="separador" style="display:none;">O CREAR NUEVO</div>
+            <div class="crear-nuevo" id="crearNuevo">
+                <h4><i class="fa-solid fa-pen-to-square"></i> Nuevo permiso</h4>
+                <div class="selector-grupo">
+                    <label>ID (máx. 3 caracteres)</label>
+                    <input type="text" name="nuevoId" maxlength="3" placeholder="Ej: A01"/>
+                </div>
+                <div class="selector-grupo">
+                    <label>Descripción</label>
+                    <input type="text" name="nuevoNombre" maxlength="300" placeholder="Descripción del permiso"/>
+                </div>
+                <div class="selector-grupo">
+                    <label>Lucrativo</label>
+                    <div class="sn-grupo">
+                        <label><input type="radio" name="lucrativo" value="S"/> Sí</label>
+                        <label><input type="radio" name="lucrativo" value="N" checked/> No</label>
+                    </div>
+                </div>
+                <div class="selector-grupo">
+                    <label>Residencia</label>
+                    <div class="sn-grupo">
+                        <label><input type="radio" name="residencia" value="S"/> Sí</label>
+                        <label><input type="radio" name="residencia" value="N" checked/> No</label>
+                    </div>
+                </div>
+                <div class="selector-grupo">
+                    <label>Vía por defecto (opcional)</label>
+                    <input type="text" name="viaDefecto" maxlength="3" placeholder="Ej: 001"/>
+                </div>
+                <div class="selector-grupo">
+                    <label>Reglamento (opcional)</label>
+                    <input type="text" name="reglamento" maxlength="25" placeholder="Ej: RD 557/2011"/>
+                </div>
+            </div>
+            <div class="wizard-actions">
+                <a th:href="@{/nueva-autorizacion/paso1}" class="btn-secondary"><i class="fa-solid fa-arrow-left"></i> Atrás</a>
+                <button type="submit" class="btn-primary" onclick="prepararEnvio()"><i class="fa-solid fa-arrow-right"></i> Siguiente</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer class="wizard-footer">Administración General del Estado — SAGE v1.0</footer>
+
+<script>
+    let modoCrear = false;
+    function toggleCrear() {
+        modoCrear = !modoCrear;
+        document.getElementById('crearNuevo').classList.toggle('visible', modoCrear);
+        document.getElementById('separador').style.display = modoCrear ? 'flex' : 'none';
+        document.getElementById('idPermiso').disabled = modoCrear;
+        if (modoCrear) document.getElementById('idPermiso').value = '';
+        document.getElementById('btnToggleCrear').innerHTML = modoCrear
+            ? '<i class="fa-solid fa-times"></i> Cancelar'
+            : '<i class="fa-solid fa-plus"></i> Crear nuevo permiso';
+    }
+    function prepararEnvio() {
+        document.getElementById('accionInput').value = modoCrear ? 'crear' : 'seleccionar';
+    }
+</script>
+</body>
+</html>

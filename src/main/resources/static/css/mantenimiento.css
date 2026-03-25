@@ -1,0 +1,549 @@
+/* ═══════════════════════════════════════════════════════════
+   SAGE — Mantenimiento CSS
+═══════════════════════════════════════════════════════════ */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f0f4f8;
+    color: #1a1a1a;
+    min-height: 100vh;
+}
+.mant-wrapper {
+    padding: 28px 32px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.mant-titulo {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #005EA5;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.mant-subtitulo {
+    font-size: 0.85rem;
+    color: #888;
+    margin-bottom: 24px;
+}
+
+/* ─── ALERTAS ────────────────────────────────────────────── */
+.alerta-exito {
+    background-color: #e8f5e9;
+    border: 1px solid #a5d6a7;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    color: #2e7d32;
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.alerta-error {
+    background-color: #fdecea;
+    border: 1px solid #f5c6cb;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    color: #c62828;
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ─── PESTAÑAS ───────────────────────────────────────────── */
+.tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 2px solid #e0e0e0;
+    margin-bottom: 24px;
+}
+
+.tab {
+    padding: 10px 20px;
+    border-radius: 8px 8px 0 0;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #666;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    border-bottom: none;
+    margin-bottom: -2px;
+}
+
+.tab:hover {
+    background-color: #f0f4f8;
+    color: #005EA5;
+}
+
+.tab.activo {
+    background-color: white;
+    color: #005EA5;
+    border-color: #e0e0e0;
+    border-bottom-color: white;
+    font-weight: 700;
+}
+
+.tab .badge {
+    background-color: #e8f0f8;
+    color: #005EA5;
+    border-radius: 12px;
+    padding: 1px 7px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.tab.activo .badge {
+    background-color: #005EA5;
+    color: white;
+}
+
+/* ─── BARRA DE FILTRO ────────────────────────────────────── */
+.filtro-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.filtro-input-wrap {
+    position: relative;
+    flex: 1;
+    max-width: 400px;
+}
+
+.filtro-input-wrap i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+    font-size: 0.85rem;
+}
+
+.filtro-input {
+    width: 100%;
+    padding: 9px 12px 9px 34px;
+    border: 1.5px solid #c8d8e8;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-family: 'Inter', sans-serif;
+    color: #1a1a1a;
+    background-color: #f8fbff;
+    transition: border-color 0.2s;
+}
+
+.filtro-input:focus {
+    outline: none;
+    border-color: #005EA5;
+    background-color: white;
+}
+
+.filtro-btn {
+    background-color: #005EA5;
+    color: white;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.2s;
+}
+
+.filtro-btn:hover {
+    background-color: #004a84;
+}
+
+.filtro-clear {
+    color: #888;
+    text-decoration: none;
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: color 0.2s;
+}
+
+.filtro-clear:hover {
+    color: #c62828;
+}
+
+.filtro-total {
+    margin-left: auto;
+    font-size: 0.82rem;
+    color: #888;
+}
+
+/* ─── TABLA ──────────────────────────────────────────────── */
+.tabla-wrap {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    overflow: hidden;
+    border: 1px solid #e8eef4;
+}
+
+.tabla-mant {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.tabla-mant thead {
+    background-color: #f0f4f8;
+    border-bottom: 2px solid #c8d8e8;
+}
+
+.tabla-mant th {
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 700;
+    color: #444;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+}
+
+.tabla-mant td {
+    padding: 11px 16px;
+    border-bottom: 1px solid #f0f0f0;
+    color: #333;
+    vertical-align: middle;
+}
+
+.tabla-mant tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tabla-mant tbody tr:hover {
+    background-color: #f8fbff;
+}
+
+.tabla-mant .col-id {
+    font-weight: 700;
+    color: #005EA5;
+    font-family: monospace;
+    font-size: 0.9rem;
+}
+
+.tabla-mant .col-acciones {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.badge-sn {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.badge-sn.s {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.badge-sn.n {
+    background-color: #fdecea;
+    color: #c62828;
+}
+
+/* ─── BOTONES ACCIÓN ─────────────────────────────────────── */
+.btn-editar {
+    background-color: #e8f0f8;
+    color: #005EA5;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s;
+    margin-right: 4px;
+}
+
+.btn-editar:hover {
+    background-color: #005EA5;
+    color: white;
+}
+
+.btn-borrar {
+    background-color: #fdecea;
+    color: #c62828;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s;
+}
+
+.btn-borrar:hover {
+    background-color: #c62828;
+    color: white;
+}
+
+/* ─── SIN RESULTADOS ─────────────────────────────────────── */
+.sin-resultados {
+    text-align: center;
+    padding: 48px 20px;
+    color: #aaa;
+}
+
+.sin-resultados i {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+    display: block;
+}
+
+.sin-resultados p {
+    font-size: 0.9rem;
+}
+
+/* ─── MODAL ──────────────────────────────────────────────── */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0,0,0,0.45);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-overlay.visible {
+    display: flex;
+}
+
+.modal {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.2);
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: modalIn 0.2s ease;
+}
+
+@keyframes modalIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.modal-header h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #005EA5;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    color: #999;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: color 0.2s;
+}
+
+.modal-close:hover {
+    color: #333;
+}
+
+.modal-body {
+    padding: 20px 24px;
+}
+
+.modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.modal-campo {
+    margin-bottom: 16px;
+}
+
+.modal-campo label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 5px;
+}
+
+.modal-campo input[type="text"],
+.modal-campo input[type="number"],
+.modal-campo select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid #c8d8e8;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-family: 'Inter', sans-serif;
+    color: #1a1a1a;
+    background-color: #f8fbff;
+    transition: border-color 0.2s;
+}
+
+.modal-campo input:focus,
+.modal-campo select:focus {
+    outline: none;
+    border-color: #005EA5;
+    background-color: white;
+}
+
+.modal-campo input[readonly] {
+    background-color: #f0f0f0;
+    color: #888;
+    cursor: not-allowed;
+}
+
+.modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+}
+
+.modal-grid .full {
+    grid-column: 1 / -1;
+}
+
+.sn-radio {
+    display: flex;
+    gap: 16px;
+    margin-top: 4px;
+}
+
+.sn-radio label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 500;
+    font-size: 0.88rem;
+    cursor: pointer;
+}
+
+.btn-guardar {
+    background-color: #005EA5;
+    color: white;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: background-color 0.2s;
+}
+
+.btn-guardar:hover {
+    background-color: #004a84;
+}
+
+.btn-cancelar {
+    background-color: white;
+    color: #666;
+    border: 1.5px solid #ddd;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-cancelar:hover {
+    border-color: #aaa;
+    color: #333;
+}
+
+/* ─── MODAL CONFIRMACIÓN BORRAR ──────────────────────────── */
+.modal-borrar .modal-header h3 {
+    color: #c62828;
+}
+
+.modal-borrar .aviso {
+    background-color: #fdecea;
+    border: 1px solid #f5c6cb;
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: #c62828;
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.btn-confirmar-borrar {
+    background-color: #c62828;
+    color: white;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: background-color 0.2s;
+}
+
+.btn-confirmar-borrar:hover {
+    background-color: #a31f1f;
+}
+
+/* ─── TEXTO TRUNCADO ─────────────────────────────────────── */
+.truncado {
+    max-width: 300px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

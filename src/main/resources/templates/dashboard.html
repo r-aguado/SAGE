@@ -4,32 +4,107 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SAGE - Gestión de Extranjería</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}"/>
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .wizard-banner {
+            background: linear-gradient(135deg, #005EA5, #003d6e);
+            border-radius: 12px;
+            padding: 24px 32px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            box-shadow: 0 4px 16px rgba(0, 94, 165, 0.3);
+        }
+        .wizard-banner-texto h2 {
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .wizard-banner-texto p {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.85rem;
+        }
+        .wizard-banner-texto i {
+            color: rgba(255,255,255,0.9);
+            margin-right: 8px;
+        }
+        .btn-wizard {
+            background-color: white;
+            color: #005EA5;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        .btn-wizard:hover {
+            background-color: #e8f0f8;
+            transform: translateY(-1px);
+        }
+        .nueva-autorizacion-banner {
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            border-radius: 12px;
+            padding: 24px 32px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            box-shadow: 0 4px 16px rgba(46, 125, 50, 0.3);
+        }
+        .nueva-autorizacion-banner .wizard-banner-texto h2 {
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .nueva-autorizacion-banner .wizard-banner-texto p {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.85rem;
+        }
+        .btn-nueva {
+            background-color: white;
+            color: #2e7d32;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        .btn-nueva:hover {
+            background-color: #e8f5e9;
+            transform: translateY(-1px);
+        }
+    </style>
 </head>
 
 <body>
+
+<nav th:replace="~{fragments/navbar :: navbar('dashboard')}"></nav>
+
 <div class="app-wrapper">
-
-    <header class="header">
-        <div class="header-left">
-            <h1 class="logo">SAGE</h1>
-            <span class="tagline">Gestión de Extranjería</span>
-        </div>
-        <div class="header-right">
-            <span class="user-name" th:text="${username}">Usuario</span>
-            <div class="user-actions">
-                <a href="/perfil" class="btn-action" title="Perfil">
-                    <i class="fas fa-user"></i>
-                </a>
-                <a href="/logout" class="btn-action" title="Cerrar sesión">
-                    <i class="fas fa-sign-out-alt"></i>
-                </a>
-            </div>
-        </div>
-    </header>
-
     <main class="main-content">
 
         <!-- MENSAJE FLASH -->
@@ -39,55 +114,60 @@
              th:text="${mensaje}">
         </div>
 
+        <!-- BANNER CARGA MASIVA WIZARD -->
+        <div class="wizard-banner">
+            <div class="wizard-banner-texto">
+                <h2><i class="fas fa-wand-magic-sparkles"></i>Asistente de carga de datos</h2>
+                <p>Carga el Excel y actualiza las tablas paso a paso de forma guiada</p>
+            </div>
+            <a href="/wizard/paso1" class="btn-wizard">
+                <i class="fas fa-play"></i> Iniciar Wizard
+            </a>
+        </div>
+
+        <!-- BANNER NUEVA AUTORIZACIÓN -->
+        <div class="nueva-autorizacion-banner">
+            <div class="wizard-banner-texto">
+                <h2><i class="fas fa-plus-circle"></i>Nueva Autorización</h2>
+                <p>Crea una nueva autorización paso a paso seleccionando modelo, permiso y vía de acceso</p>
+            </div>
+            <a href="/nueva-autorizacion/paso1" class="btn-nueva">
+                <i class="fas fa-plus"></i> Crear Autorización
+            </a>
+        </div>
+
         <!-- TARJETA CARGA EXCEL -->
         <form th:action="@{/carga-excel}"
               method="post"
               enctype="multipart/form-data"
               id="excelForm"
               class="action-card compact">
-
-            <input type="file"
-                   name="archivo"
-                   id="archivoInput"
-                   accept=".xlsx,.xls"
-                   required
-                   style="display:none;" />
-
-            <div class="card-icon">
-                <i class="fas fa-file-excel"></i>
-            </div>
+            <input type="file" name="archivo" id="archivoInput" accept=".xlsx,.xls" required style="display:none;"/>
+            <div class="card-icon"><i class="fas fa-file-excel"></i></div>
             <h3>Carga Excel</h3>
         </form>
 
         <!-- TARJETA CARGAR MODELOS -->
         <form th:action="@{/excel/modelos}" method="post" id="modelosForm" class="action-card compact">
-            <div class="card-icon">
-                <i class="fas fa-table"></i>
-            </div>
+            <div class="card-icon"><i class="fas fa-table"></i></div>
             <h3>Cargar Modelos</h3>
         </form>
 
         <!-- TARJETA CARGAR PERMISOS -->
         <form th:action="@{/excel/permisos}" method="post" id="permisosForm" class="action-card compact">
-            <div class="card-icon">
-                <i class="fas fa-id-card"></i>
-            </div>
+            <div class="card-icon"><i class="fas fa-id-card"></i></div>
             <h3>Cargar Permisos</h3>
         </form>
 
         <!-- TARJETA CARGAR VÍAS DE ACCESO -->
         <form th:action="@{/excel/vias}" method="post" id="viasForm" class="action-card compact">
-            <div class="card-icon">
-                <i class="fas fa-route"></i>
-            </div>
+            <div class="card-icon"><i class="fas fa-route"></i></div>
             <h3>Cargar Vías de Acceso</h3>
         </form>
 
         <!-- TARJETA CARGAR AUTORIZACIONES -->
         <form th:action="@{/excel/autorizaciones}" method="post" id="autorizacionesForm" class="action-card compact">
-            <div class="card-icon">
-                <i class="fas fa-stamp"></i>
-            </div>
+            <div class="card-icon"><i class="fas fa-stamp"></i></div>
             <h3>Cargar Autorizaciones</h3>
         </form>
 
@@ -98,28 +178,13 @@
     document.querySelector('#excelForm').addEventListener('click', function () {
         document.getElementById('archivoInput').click();
     });
-
     document.getElementById('archivoInput').addEventListener('change', function () {
-        if (this.files.length > 0) {
-            document.getElementById('excelForm').submit();
-        }
+        if (this.files.length > 0) document.getElementById('excelForm').submit();
     });
-
-    document.querySelector('#modelosForm').addEventListener('click', function () {
-        this.submit();
-    });
-
-    document.querySelector('#permisosForm').addEventListener('click', function () {
-        this.submit();
-    });
-
-    document.querySelector('#viasForm').addEventListener('click', function () {
-        this.submit();
-    });
-
-    document.querySelector('#autorizacionesForm').addEventListener('click', function () {
-        this.submit();
-    });
+    document.querySelector('#modelosForm').addEventListener('click', function () { this.submit(); });
+    document.querySelector('#permisosForm').addEventListener('click', function () { this.submit(); });
+    document.querySelector('#viasForm').addEventListener('click', function () { this.submit(); });
+    document.querySelector('#autorizacionesForm').addEventListener('click', function () { this.submit(); });
 </script>
 
 </body>

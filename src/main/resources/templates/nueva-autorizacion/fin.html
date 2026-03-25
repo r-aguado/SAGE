@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head>
+    <meta charset="UTF-8"/>
+    <title>SAGE — Autorización creada</title>
+    <link rel="stylesheet" th:href="@{/css/wizard.css}"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+	<link rel="stylesheet" th:href="@{/css/navbar.css}"/>
+</head>
+<body>
+
+<!-- HEADER -->
+<nav th:replace="~{fragments/navbar :: navbar('nueva-autorizacion')}"></nav>
+
+<!-- BARRA DE PROGRESO -->
+<div class="wizard-progress">
+    <div class="progress-steps">
+        <div class="step completado">
+            <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+            <div class="step-label">Modelo</div>
+        </div>
+        <div class="step completado">
+            <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+            <div class="step-label">Permiso</div>
+        </div>
+        <div class="step completado">
+            <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+            <div class="step-label">Vía de Acceso</div>
+        </div>
+        <div class="step completado">
+            <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+            <div class="step-label">Datos</div>
+        </div>
+        <div class="step completado">
+            <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+            <div class="step-label">Confirmar</div>
+        </div>
+    </div>
+</div>
+
+<!-- CONTENIDO -->
+<main class="wizard-body">
+    <div class="wizard-card">
+
+        <div style="text-align:center; margin-bottom:28px;">
+            <i class="fa-solid fa-circle-check" style="font-size:4rem; color:#2e7d32;"></i>
+            <h2 style="justify-content:center; margin-top:16px; color:#2e7d32;">
+                ¡Autorización creada correctamente!
+            </h2>
+            <p class="subtitulo" style="text-align:center; margin-top:8px;">
+                La nueva autorización ha sido guardada en la base de datos.
+            </p>
+        </div>
+
+        <!-- Mensaje flash de éxito -->
+        <div class="alerta-ok" th:if="${exito}">
+            <i class="fa-solid fa-circle-check"></i>
+            <span th:text="${exito}">Autorización creada correctamente.</span>
+        </div>
+
+        <div class="wizard-actions" style="justify-content:center; margin-top:8px;">
+            <a th:href="@{/nueva-autorizacion/paso1}" class="btn-secondary">
+                <i class="fa-solid fa-plus"></i> Nueva autorización
+            </a>
+            <a th:href="@{/dashboard}" class="btn-primary">
+                <i class="fa-solid fa-house"></i> Ir al Dashboard
+            </a>
+        </div>
+
+    </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="wizard-footer">
+    Administración General del Estado — SAGE v1.0
+</footer>
+
+</body>
+</html>

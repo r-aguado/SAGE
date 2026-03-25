@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head></head>
+<body>
+
+<nav th:fragment="navbar(paginaActiva)" class="navbar">
+
+    <!-- LOGO -->
+    <a th:href="@{/dashboard}" class="navbar-logo">
+        <i class="fa-solid fa-building-columns"></i> SAGE
+    </a>
+
+    <!-- ITEMS -->
+    <div class="navbar-items">
+
+        <a th:href="@{/nueva-autorizacion/paso1}"
+           th:classappend="${paginaActiva == 'nueva-autorizacion'} ? ' activo' : ''"
+           class="navbar-item">
+            <i class="fa-solid fa-plus-circle"></i> Nuevas Autorizaciones
+        </a>
+
+        <a th:href="@{/wizard/paso1}"
+           th:classappend="${paginaActiva == 'carga-masiva'} ? ' activo' : ''"
+           class="navbar-item">
+            <i class="fa-solid fa-file-arrow-up"></i> Carga Masiva
+        </a>
+
+        <a th:href="@{/mantenimiento}"
+           th:classappend="${paginaActiva == 'mantenimiento'} ? ' activo' : ''"
+           class="navbar-item">
+            <i class="fa-solid fa-table-list"></i> Mantenimiento
+        </a>
+
+        <div class="navbar-sep"></div>
+
+        <a th:href="@{/admin/usuarios}"
+           th:classappend="${paginaActiva == 'usuarios'} ? ' activo' : ''"
+           class="navbar-item">
+            <i class="fa-solid fa-users-gear"></i> Gestión de Usuarios
+        </a>
+
+    </div>
+
+    <!-- USUARIO -->
+    <div class="navbar-user">
+        <span class="navbar-username">
+            <i class="fa-solid fa-circle-user"></i>
+            <span sec:authentication="name">Usuario</span>
+        </span>
+        <a th:href="@{/perfil}" class="navbar-btn" title="Perfil">
+            <i class="fa-solid fa-user-pen"></i> Perfil
+        </a>
+        <a th:href="@{/logout}" class="navbar-btn logout" title="Cerrar sesión">
+            <i class="fa-solid fa-right-from-bracket"></i> Salir
+        </a>
+    </div>
+
+</nav>
+
+</body>
+</html>

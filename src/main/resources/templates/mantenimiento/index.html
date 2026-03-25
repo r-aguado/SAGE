@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+	  <head>
+	      <meta charset="UTF-8"/>
+	      <title>SAGE — Mantenimiento de tablas</title>
+	      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
+	      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+	      <link rel="stylesheet" th:href="@{/css/navbar.css}"/>
+	      <link rel="stylesheet" th:href="@{/css/mantenimiento.css}"/>
+	  </head>
+<body>
+
+<nav th:replace="~{fragments/navbar :: navbar('mantenimiento')}"></nav>
+
+<div class="mant-wrapper">
+
+    <div class="mant-titulo"><i class="fa-solid fa-table-list"></i> Mantenimiento de tablas</div>
+    <div class="mant-subtitulo">Consulta, filtra, edita y elimina registros de cada tabla.</div>
+
+    <!-- ALERTAS -->
+    <div class="alerta-exito" th:if="${exito}">
+        <i class="fa-solid fa-circle-check"></i><span th:text="${exito}"></span>
+    </div>
+    <div class="alerta-error" th:if="${error}">
+        <i class="fa-solid fa-circle-exclamation"></i><span th:text="${error}"></span>
+    </div>
+
+    <!-- PESTAÑAS -->
+    <div class="tabs">
+        <a th:href="@{/mantenimiento(tab='modelos')}"
+           th:classappend="${tab == 'modelos'} ? ' activo' : ''"
+           class="tab">
+            <i class="fa-solid fa-table"></i> Modelos
+            <span class="badge" th:if="${modelos != null}" th:text="${modelos.size()}"></span>
+        </a>
+        <a th:href="@{/mantenimiento(tab='permisos')}"
+           th:classappend="${tab == 'permisos'} ? ' activo' : ''"
+           class="tab">
+            <i class="fa-solid fa-id-card"></i> Permisos
+            <span class="badge" th:if="${permisos != null}" th:text="${permisos.size()}"></span>
+        </a>
+        <a th:href="@{/mantenimiento(tab='vias')}"
+           th:classappend="${tab == 'vias'} ? ' activo' : ''"
+           class="tab">
+            <i class="fa-solid fa-road"></i> Vías de Acceso
+            <span class="badge" th:if="${vias != null}" th:text="${vias.size()}"></span>
+        </a>
+        <a th:href="@{/mantenimiento(tab='autorizaciones')}"
+           th:classappend="${tab == 'autorizaciones'} ? ' activo' : ''"
+           class="tab">
+            <i class="fa-solid fa-stamp"></i> Autorizaciones
+            <span class="badge" th:if="${autorizaciones != null}" th:text="${autorizaciones.size()}"></span>
+        </a>
+    </div>
+
+    <!-- FILTRO -->
+    <form th:action="@{/mantenimiento}" method="get" class="filtro-bar">
+        <input type="hidden" name="tab" th:value="${tab}"/>
+        <div class="filtro-input-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" name="q" class="filtro-input"
+                   placeholder="Buscar por ID, descripción..."
+                   th:value="${q}"/>
+        </div>
+        <button type="submit" class="filtro-btn">
+            <i class="fa-solid fa-magnifying-glass"></i> Buscar
+        </button>
+        <a th:href="@{/mantenimiento(tab=${tab})}" class="filtro-clear" th:if="${q != null and !q.isEmpty()}">
+            <i class="fa-solid fa-xmark"></i> Limpiar
+        </a>
+        <span class="filtro-total">
+            <span th:if="${modelos != null}" th:text="${modelos.size()} + ' registros'"></span>
+            <span th:if="${permisos != null}" th:text="${permisos.size()} + ' registros'"></span>
+            <span th:if="${vias != null}" th:text="${vias.size()} + ' registros'"></span>
+            <span th:if="${autorizaciones != null}" th:text="${autorizaciones.size()} + ' registros'"></span>
+        </span>
+    </form>
+
+    <!-- ═══════════════════════════════════════════════════════
+         TAB: MODELOS
+    ═══════════════════════════════════════════════════════ -->
+    <div th:if="${tab == 'modelos'}">
+        <div class="tabla-wrap">
+            <table class="tabla-mant">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Descripción</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${modelos == null or modelos.isEmpty()}">
+                        <td colspan="3">
+                            <div class="sin-resultados">
+                                <i class="fa-solid fa-inbox"></i>
+                                <p>No se encontraron modelos.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:each="m : ${modelos}">
+                        <td class="col-id" th:text="${m.id}"></td>
+                        <td class="truncado" th:text="${m.desModelo}"></td>
+                        <td class="col-acciones">
+                            <button class="btn-editar"
+                                    th:data-id="${m.id}"
+                                    th:data-des="${m.desModelo}"
+                                    onclick="abrirEditarModelo(this)">
+                                <i class="fa-solid fa-pen"></i> Editar
+                            </button>
+                            <button class="btn-borrar"
+                                    th:data-id="${m.id}"
+                                    onclick="abrirBorrarModelo(this)">
+                                <i class="fa-solid fa-trash"></i> Borrar
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         TAB: PERMISOS
+    ═══════════════════════════════════════════════════════ -->
+    <div th:if="${tab == 'permisos'}">
+        <div class="tabla-wrap">
+            <table class="tabla-mant">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Descripción</th>
+                        <th>Lucrativo</th>
+                        <th>Residencia</th>
+                        <th>Vía Defecto</th>
+                        <th>Reglamento</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${permisos == null or permisos.isEmpty()}">
+                        <td colspan="7">
+                            <div class="sin-resultados">
+                                <i class="fa-solid fa-inbox"></i>
+                                <p>No se encontraron permisos.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:each="p : ${permisos}">
+                        <td class="col-id" th:text="${p.id}"></td>
+                        <td class="truncado" th:text="${p.desPermiso}"></td>
+                        <td>
+                            <span th:classappend="${p.lucrativo == 'S'} ? ' s' : ' n'"
+                                  class="badge-sn" th:text="${p.lucrativo}"></span>
+                        </td>
+                        <td>
+                            <span th:classappend="${p.residencia == 'S'} ? ' s' : ' n'"
+                                  class="badge-sn" th:text="${p.residencia}"></span>
+                        </td>
+                        <td th:text="${p.viaDefecto ?: '—'}"></td>
+                        <td th:text="${p.reglamento ?: '—'}"></td>
+                        <td class="col-acciones">
+                            <button class="btn-editar"
+                                    th:data-id="${p.id}"
+                                    th:data-des="${p.desPermiso}"
+                                    th:data-luc="${p.lucrativo}"
+                                    th:data-res="${p.residencia}"
+                                    th:data-via="${p.viaDefecto ?: ''}"
+                                    th:data-reg="${p.reglamento ?: ''}"
+                                    onclick="abrirEditarPermiso(this)">
+                                <i class="fa-solid fa-pen"></i> Editar
+                            </button>
+                            <button class="btn-borrar"
+                                    th:data-id="${p.id}"
+                                    onclick="abrirBorrarPermiso(this)">
+                                <i class="fa-solid fa-trash"></i> Borrar
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         TAB: VÍAS DE ACCESO
+    ═══════════════════════════════════════════════════════ -->
+    <div th:if="${tab == 'vias'}">
+        <div class="tabla-wrap">
+            <table class="tabla-mant">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Descripción</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${vias == null or vias.isEmpty()}">
+                        <td colspan="3">
+                            <div class="sin-resultados">
+                                <i class="fa-solid fa-inbox"></i>
+                                <p>No se encontraron vías de acceso.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:each="v : ${vias}">
+                        <td class="col-id" th:text="${v.id}"></td>
+                        <td class="truncado" th:text="${v.desViaAcceso}"></td>
+                        <td class="col-acciones">
+                            <button class="btn-editar"
+                                    th:data-id="${v.id}"
+                                    th:data-des="${v.desViaAcceso ?: ''}"
+                                    onclick="abrirEditarVia(this)">
+                                <i class="fa-solid fa-pen"></i> Editar
+                            </button>
+                            <button class="btn-borrar"
+                                    th:data-id="${v.id}"
+                                    onclick="abrirBorrarVia(this)">
+                                <i class="fa-solid fa-trash"></i> Borrar
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         TAB: AUTORIZACIONES
+    ═══════════════════════════════════════════════════════ -->
+    <div th:if="${tab == 'autorizaciones'}">
+        <div class="tabla-wrap">
+            <table class="tabla-mant">
+                <thead>
+                    <tr>
+                        <th>COD MEYSS</th>
+                        <th>Modelo</th>
+                        <th>Permiso</th>
+                        <th>Vía</th>
+                        <th>Plazo</th>
+                        <th>Silencio</th>
+                        <th>Duración</th>
+                        <th>Trabaja</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${autorizaciones == null or autorizaciones.isEmpty()}">
+                        <td colspan="9">
+                            <div class="sin-resultados">
+                                <i class="fa-solid fa-inbox"></i>
+                                <p>No se encontraron autorizaciones.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:each="a : ${autorizaciones}">
+                        <td class="col-id" th:text="${a.codMeyss}"></td>
+                        <td th:text="${a.idModelo ?: '—'}"></td>
+                        <td th:text="${a.idPermiso ?: '—'}"></td>
+                        <td th:text="${a.idVia ?: '—'}"></td>
+                        <td th:text="${a.numPlazo != null ? a.numPlazo + ' ' + (a.tipoPlazo ?: '') : '—'}"></td>
+                        <td th:text="${a.silencio ?: '—'}"></td>
+                        <td th:text="${a.duracion ?: '—'}"></td>
+                        <td>
+                            <span th:classappend="${a.autorizaTrabajar == 'S'} ? ' s' : ' n'"
+                                  class="badge-sn" th:text="${a.autorizaTrabajar ?: 'N'}"></span>
+                        </td>
+                        <td class="col-acciones">
+                            <button class="btn-editar"
+                                    th:data-cod="${a.codMeyss}"
+                                    th:data-permiso="${a.idPermiso ?: ''}"
+                                    th:data-via="${a.idVia ?: ''}"
+                                    th:data-modelo="${a.idModelo ?: ''}"
+                                    th:data-numplazo="${a.numPlazo ?: ''}"
+                                    th:data-tipoplazo="${a.tipoPlazo ?: ''}"
+                                    th:data-silencio="${a.silencio ?: ''}"
+                                    th:data-tasa052="${a.epigrafeTasa052 ?: ''}"
+                                    th:data-tasa062="${a.epigrafeTasa062 ?: ''}"
+                                    th:data-smi="${a.dosVecesSmi ?: 'N'}"
+                                    th:data-trabaja="${a.autorizaTrabajar ?: 'N'}"
+                                    th:data-duracion="${a.duracion ?: ''}"
+                                    onclick="abrirEditarAutorizacion(this)">
+                                <i class="fa-solid fa-pen"></i> Editar
+                            </button>
+                            <button class="btn-borrar"
+                                    th:data-cod="${a.codMeyss}"
+                                    onclick="abrirBorrarAutorizacion(this)">
+                                <i class="fa-solid fa-trash"></i> Borrar
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     MODALES EDITAR
+═══════════════════════════════════════════════════════ -->
+
+<!-- Modal editar Modelo -->
+<div class="modal-overlay" id="modalEditarModelo">
+    <div class="modal">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-pen"></i> Editar Modelo</h3>
+            <button class="modal-close" onclick="cerrarModal('modalEditarModelo')">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form th:action="@{/mantenimiento/modelos/editar}" method="post">
+            <input type="hidden" name="q" th:value="${q}"/>
+            <div class="modal-body">
+                <div class="modal-campo">
+                    <label>ID</label>
+                    <input type="text" name="id" id="editModelo_id" readonly/>
+                </div>
+                <div class="modal-campo">
+                    <label>Descripción</label>
+                    <input type="text" name="desModelo" id="editModelo_des" maxlength="300"/>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar" onclick="cerrarModal('modalEditarModelo')">Cancelar</button>
+                <button type="submit" class="btn-guardar"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal editar Permiso -->
+<div class="modal-overlay" id="modalEditarPermiso">
+    <div class="modal">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-pen"></i> Editar Permiso</h3>
+            <button class="modal-close" onclick="cerrarModal('modalEditarPermiso')">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form th:action="@{/mantenimiento/permisos/editar}" method="post">
+            <input type="hidden" name="q" th:value="${q}"/>
+            <div class="modal-body">
+                <div class="modal-grid">
+                    <div class="modal-campo full">
+                        <label>ID</label>
+                        <input type="text" name="id" id="editPermiso_id" readonly/>
+                    </div>
+                    <div class="modal-campo full">
+                        <label>Descripción</label>
+                        <input type="text" name="desPermiso" id="editPermiso_des" maxlength="300"/>
+                    </div>
+                    <div class="modal-campo">
+                        <label>Lucrativo</label>
+                        <div class="sn-radio">
+                            <label><input type="radio" name="lucrativo" id="editPermiso_lucS" value="S"/> Sí</label>
+                            <label><input type="radio" name="lucrativo" id="editPermiso_lucN" value="N"/> No</label>
+                        </div>
+                    </div>
+                    <div class="modal-campo">
+                        <label>Residencia</label>
+                        <div class="sn-radio">
+                            <label><input type="radio" name="residencia" id="editPermiso_resS" value="S"/> Sí</label>
+                            <label><input type="radio" name="residencia" id="editPermiso_resN" value="N"/> No</label>
+                        </div>
+                    </div>
+                    <div class="modal-campo">
+                        <label>Vía por defecto</label>
+                        <input type="text" name="viaDefecto" id="editPermiso_via" maxlength="3"/>
+                    </div>
+                    <div class="modal-campo">
+                        <label>Reglamento</label>
+                        <input type="text" name="reglamento" id="editPermiso_reg" maxlength="25"/>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar" onclick="cerrarModal('modalEditarPermiso')">Cancelar</button>
+                <button type="submit" class="btn-guardar"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal editar Vía -->
+<div class="modal-overlay" id="modalEditarVia">
+    <div class="modal">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-pen"></i> Editar Vía de Acceso</h3>
+            <button class="modal-close" onclick="cerrarModal('modalEditarVia')">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form th:action="@{/mantenimiento/vias/editar}" method="post">
+            <input type="hidden" name="q" th:value="${q}"/>
+            <div class="modal-body">
+                <div class="modal-campo">
+                    <label>ID</label>
+                    <input type="text" name="id" id="editVia_id" readonly/>
+                </div>
+                <div class="modal-campo">
+                    <label>Descripción</label>
+                    <input type="text" name="desViaAcceso" id="editVia_des" maxlength="500"/>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar" onclick="cerrarModal('modalEditarVia')">Cancelar</button>
+                <button type="submit" class="btn-guardar"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal editar Autorización -->
+<div class="modal-overlay" id="modalEditarAutorizacion">
+    <div class="modal">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-pen"></i> Editar Autorización</h3>
+            <button class="modal-close" onclick="cerrarModal('modalEditarAutorizacion')">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form th:action="@{/mantenimiento/autorizaciones/editar}" method="post">
+            <input type="hidden" name="q" th:value="${q}"/>
+            <div class="modal-body">
+                <div class="modal-grid">
+                    <div class="modal-campo full">
+                        <label>Código MEYSS</label>
+                        <input type="text" name="codMeyss" id="editAut_cod" readonly/>
+                    </div>
+                    <div class="modal-campo">
+                        <label>ID Modelo</label>
+                        <input type="text" name="idModelo" id="editAut_modelo" maxlength="4"/>
+                    </div>
+                    <div class="modal-campo">
+                        <label>ID Permiso</label>
+                        <input type="text" name="idPermiso" id="editAut_permiso" maxlength="3"/>
+                    </div>
+                    <div class="modal-campo">
+                        <label>ID Vía</label>
+                        <input type="text" name="idVia" id="editAut_via" maxlength="3"/>
+                    </div>
+                    <div class="modal-campo">
+                        <label>Num. Plazo</label>
+                        <input type="number" name="numPlazo" id="editAut_numPlazo" min="1"/>
+                    </div>
+                    <div class="modal-campo">
+                        <label>Tipo Plazo</label>
+                        <select name="tipoPlazo" id="editAut_tipoPlazo">
+                            <option value="">—</option>
+                            <option value="M">M — Meses</option>
+                            <option value="D">D — Días</option>
+                        </select>
+                    </div>
+                    <div class="modal-campo">
+                        <label>Silencio</label>
+                        <select name="silencio" id="editAut_silencio">
+                            <option value="">—</option>
+                            <option value="P">P — Positivo</option>
+                            <option value="N">N — Negativo</option>
+                        </select>
+                    </div>
+                    <div class="modal-campo">
+                        <label>Duración</label>
+                        <select name="duracion" id="editAut_duracion">
+                            <option value="">—</option>
+                            <option value="DE">DE — Determinada</option>
+                            <option value="IN">IN — Indeterminada</option>
+                            <option value="01">01 meses</option>
+                            <option value="02">02 meses</option>
+                            <option value="03">03 meses</option>
+                            <option value="04">04 meses</option>
+                            <option value="05">05 meses</option>
+                            <option value="06">06 meses</option>
+                            <option value="07">07 meses</option>
+                            <option value="08">08 meses</option>
+                            <option value="09">09 meses</option>
+                            <option value="10">10 meses</option>
+                            <option value="11">11 meses</option>
+                            <option value="12">12 meses</option>
+                        </select>
+                    </div>
+                    <div class="modal-campo">
+                        <label>Tasa 052</label>
+                        <input type="text" name="epigrafeTasa052" id="editAut_tasa052" maxlength="9"/>
+                    </div>
+                    <div class="modal-campo">
+                        <label>Tasa 062</label>
+                        <input type="text" name="epigrafeTasa062" id="editAut_tasa062" maxlength="9"/>
+                    </div>
+                    <div class="modal-campo">
+                        <label>Dos veces SMI</label>
+                        <div class="sn-radio">
+                            <label><input type="radio" name="dosVecesSmi" id="editAut_smiS" value="S"/> Sí</label>
+                            <label><input type="radio" name="dosVecesSmi" id="editAut_smiN" value="N"/> No</label>
+                        </div>
+                    </div>
+                    <div class="modal-campo">
+                        <label>Autoriza a trabajar</label>
+                        <div class="sn-radio">
+                            <label><input type="radio" name="autorizaTrabajar" id="editAut_trabS" value="S"/> Sí</label>
+                            <label><input type="radio" name="autorizaTrabajar" id="editAut_trabN" value="N"/> No</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar" onclick="cerrarModal('modalEditarAutorizacion')">Cancelar</button>
+                <button type="submit" class="btn-guardar"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     MODALES BORRAR
+═══════════════════════════════════════════════════════ -->
+
+<!-- Modal borrar Modelo -->
+<div class="modal-overlay" id="modalBorrarModelo">
+    <div class="modal modal-borrar">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-trash"></i> Eliminar Modelo</h3>
+            <button class="modal-close" onclick="cerrarModal('modalBorrarModelo')">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form th:action="@{/mantenimiento/modelos/borrar}" method="post">
+            <input type="hidden" name="q" th:value="${q}"/>
+            <div class="modal-body">
+                <div class="aviso">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    Esta acción es irreversible. ¿Seguro que quieres eliminar el modelo <strong id="borrarModelo_id"></strong>?
+                </div>
+                <input type="hidden" name="id" id="borrarModelo_idInput"/>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar" onclick="cerrarModal('modalBorrarModelo')">Cancelar</button>
+                <button type="submit" class="btn-confirmar-borrar"><i class="fa-solid fa-trash"></i> Eliminar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal borrar Permiso -->
+<div class="modal-overlay" id="modalBorrarPermiso">
+    <div class="modal modal-borrar">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-trash"></i> Eliminar Permiso</h3>
+            <button class="modal-close" onclick="cerrarModal('modalBorrarPermiso')">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form th:action="@{/mantenimiento/permisos/borrar}" method="post">
+            <input type="hidden" name="q" th:value="${q}"/>
+            <div class="modal-body">
+                <div class="aviso">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    Esta acción es irreversible. ¿Seguro que quieres eliminar el permiso <strong id="borrarPermiso_id"></strong>?
+                </div>
+                <input type="hidden" name="id" id="borrarPermiso_idInput"/>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar" onclick="cerrarModal('modalBorrarPermiso')">Cancelar</button>
+                <button type="submit" class="btn-confirmar-borrar"><i class="fa-solid fa-trash"></i> Eliminar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal borrar Vía -->
+<div class="modal-overlay" id="modalBorrarVia">
+    <div class="modal modal-borrar">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-trash"></i> Eliminar Vía de Acceso</h3>
+            <button class="modal-close" onclick="cerrarModal('modalBorrarVia')">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form th:action="@{/mantenimiento/vias/borrar}" method="post">
+            <input type="hidden" name="q" th:value="${q}"/>
+            <div class="modal-body">
+                <div class="aviso">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    Esta acción es irreversible. ¿Seguro que quieres eliminar la vía <strong id="borrarVia_id"></strong>?
+                </div>
+                <input type="hidden" name="id" id="borrarVia_idInput"/>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar" onclick="cerrarModal('modalBorrarVia')">Cancelar</button>
+                <button type="submit" class="btn-confirmar-borrar"><i class="fa-solid fa-trash"></i> Eliminar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal borrar Autorización -->
+<div class="modal-overlay" id="modalBorrarAutorizacion">
+    <div class="modal modal-borrar">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-trash"></i> Eliminar Autorización</h3>
+            <button class="modal-close" onclick="cerrarModal('modalBorrarAutorizacion')">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form th:action="@{/mantenimiento/autorizaciones/borrar}" method="post">
+            <input type="hidden" name="q" th:value="${q}"/>
+            <div class="modal-body">
+                <div class="aviso">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    Esta acción es irreversible. ¿Seguro que quieres eliminar la autorización <strong id="borrarAut_id"></strong>?
+                </div>
+                <input type="hidden" name="codMeyss" id="borrarAut_idInput"/>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar" onclick="cerrarModal('modalBorrarAutorizacion')">Cancelar</button>
+                <button type="submit" class="btn-confirmar-borrar"><i class="fa-solid fa-trash"></i> Eliminar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // ─── UTILS ────────────────────────────────────────────────
+    function abrirModal(id) {
+        document.getElementById(id).classList.add('visible');
+    }
+    function cerrarModal(id) {
+        document.getElementById(id).classList.remove('visible');
+    }
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', function (e) {
+            if (e.target === overlay) overlay.classList.remove('visible');
+        });
+    });
+
+    // ─── MODELOS ──────────────────────────────────────────────
+    function abrirEditarModelo(btn) {
+        document.getElementById('editModelo_id').value = btn.dataset.id;
+        document.getElementById('editModelo_des').value = btn.dataset.des;
+        abrirModal('modalEditarModelo');
+    }
+    function abrirBorrarModelo(btn) {
+        document.getElementById('borrarModelo_id').textContent = btn.dataset.id;
+        document.getElementById('borrarModelo_idInput').value = btn.dataset.id;
+        abrirModal('modalBorrarModelo');
+    }
+
+    // ─── PERMISOS ─────────────────────────────────────────────
+    function abrirEditarPermiso(btn) {
+        const d = btn.dataset;
+        document.getElementById('editPermiso_id').value = d.id;
+        document.getElementById('editPermiso_des').value = d.des;
+        document.getElementById('editPermiso_lucS').checked = (d.luc === 'S');
+        document.getElementById('editPermiso_lucN').checked = (d.luc !== 'S');
+        document.getElementById('editPermiso_resS').checked = (d.res === 'S');
+        document.getElementById('editPermiso_resN').checked = (d.res !== 'S');
+        document.getElementById('editPermiso_via').value = d.via;
+        document.getElementById('editPermiso_reg').value = d.reg;
+        abrirModal('modalEditarPermiso');
+    }
+    function abrirBorrarPermiso(btn) {
+        document.getElementById('borrarPermiso_id').textContent = btn.dataset.id;
+        document.getElementById('borrarPermiso_idInput').value = btn.dataset.id;
+        abrirModal('modalBorrarPermiso');
+    }
+
+    // ─── VÍAS ─────────────────────────────────────────────────
+    function abrirEditarVia(btn) {
+        document.getElementById('editVia_id').value = btn.dataset.id;
+        document.getElementById('editVia_des').value = btn.dataset.des;
+        abrirModal('modalEditarVia');
+    }
+    function abrirBorrarVia(btn) {
+        document.getElementById('borrarVia_id').textContent = btn.dataset.id;
+        document.getElementById('borrarVia_idInput').value = btn.dataset.id;
+        abrirModal('modalBorrarVia');
+    }
+
+    // ─── AUTORIZACIONES ───────────────────────────────────────
+    function abrirEditarAutorizacion(btn) {
+        const d = btn.dataset;
+        document.getElementById('editAut_cod').value = d.cod;
+        document.getElementById('editAut_modelo').value = d.modelo;
+        document.getElementById('editAut_permiso').value = d.permiso;
+        document.getElementById('editAut_via').value = d.via;
+        document.getElementById('editAut_numPlazo').value = d.numplazo;
+        document.getElementById('editAut_tipoPlazo').value = d.tipoplazo;
+        document.getElementById('editAut_silencio').value = d.silencio;
+        document.getElementById('editAut_duracion').value = d.duracion;
+        document.getElementById('editAut_tasa052').value = d.tasa052;
+        document.getElementById('editAut_tasa062').value = d.tasa062;
+        document.getElementById('editAut_smiS').checked = (d.smi === 'S');
+        document.getElementById('editAut_smiN').checked = (d.smi !== 'S');
+        document.getElementById('editAut_trabS').checked = (d.trabaja === 'S');
+        document.getElementById('editAut_trabN').checked = (d.trabaja !== 'S');
+        abrirModal('modalEditarAutorizacion');
+    }
+    function abrirBorrarAutorizacion(btn) {
+        document.getElementById('borrarAut_id').textContent = btn.dataset.cod;
+        document.getElementById('borrarAut_idInput').value = btn.dataset.cod;
+        abrirModal('modalBorrarAutorizacion');
+    }
+</script>
+
+</body>
+</html>

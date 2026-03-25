@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head>
+    <meta charset="UTF-8"/>
+    <title>SAGE — Nueva Autorización: Vía de Acceso</title>
+    <link rel="stylesheet" th:href="@{/css/wizard.css}"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+	<link rel="stylesheet" th:href="@{/css/navbar.css}"/>
+    <style>
+        .selector-grupo {
+            margin-bottom: 24px;
+        }
+        .selector-grupo label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 6px;
+        }
+        .selector-grupo select,
+        .selector-grupo input[type="text"] {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #c8d8e8;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            color: #1a1a1a;
+            background-color: #f8fbff;
+            transition: border-color 0.2s;
+        }
+        .selector-grupo select:focus,
+        .selector-grupo input[type="text"]:focus {
+            outline: none;
+            border-color: #005EA5;
+            background-color: white;
+        }
+        .separador {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 24px 0;
+            color: #999;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .separador::before,
+        .separador::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background-color: #ddd;
+        }
+        .crear-nuevo {
+            background-color: #f8fbff;
+            border: 1.5px dashed #c8d8e8;
+            border-radius: 10px;
+            padding: 20px;
+            display: none;
+        }
+        .crear-nuevo.visible { display: block; }
+        .crear-nuevo h4 {
+            font-size: 0.9rem;
+            color: #005EA5;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .toggle-crear {
+            background: none;
+            border: 2px solid #005EA5;
+            color: #005EA5;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+        .toggle-crear:hover { background-color: #e8f0f8; }
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 20px;
+        }
+        .breadcrumb span.activo {
+            color: #005EA5;
+            font-weight: 600;
+        }
+        .badge-seleccion {
+            background-color: #e8f0f8;
+            border: 1px solid #c8d8e8;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 0.85rem;
+            color: #005EA5;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<nav th:replace="~{fragments/navbar :: navbar('nueva-autorizacion')}"></nav>
+
+<!-- BARRA DE PROGRESO -->
+<div class="wizard-progress">
+    <div class="progress-steps">
+        <div class="step completado">
+            <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+            <div class="step-label">Modelo</div>
+        </div>
+        <div class="step completado">
+            <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+            <div class="step-label">Permiso</div>
+        </div>
+        <div class="step activo">
+            <div class="step-circle">3</div>
+            <div class="step-label">Vía de Acceso</div>
+        </div>
+        <div class="step">
+            <div class="step-circle">4</div>
+            <div class="step-label">Datos</div>
+        </div>
+        <div class="step">
+            <div class="step-circle">5</div>
+            <div class="step-label">Confirmar</div>
+        </div>
+    </div>
+</div>
+
+<!-- CONTENIDO -->
+<main class="wizard-body">
+    <div class="wizard-card">
+
+        <div class="breadcrumb">
+            <i class="fa-solid fa-plus-circle"></i>
+            <span>Nueva Autorización</span>
+            <i class="fa-solid fa-chevron-right"></i>
+            <span class="activo">Paso 3 — Vía de Acceso</span>
+        </div>
+
+        <h2><i class="fa-solid fa-road"></i> Seleccionar Vía de Acceso</h2>
+        <p class="subtitulo">Selecciona una vía de acceso existente o crea una nueva.</p>
+
+        <!-- Selecciones anteriores -->
+        <div class="badge-seleccion">
+            <i class="fa-solid fa-table"></i>
+            Modelo: <strong th:text="${idModelo}">—</strong>
+            <a th:href="@{/nueva-autorizacion/paso1}" style="margin-left:auto; font-size:0.78rem;">
+                <i class="fa-solid fa-pen"></i> Cambiar
+            </a>
+        </div>
+        <div class="badge-seleccion">
+            <i class="fa-solid fa-id-card"></i>
+            Permiso: <strong th:text="${idPermiso}">—</strong>
+            <a th:href="@{/nueva-autorizacion/paso2}" style="margin-left:auto; font-size:0.78rem;">
+                <i class="fa-solid fa-pen"></i> Cambiar
+            </a>
+        </div>
+
+        <!-- Error -->
+        <div class="alerta-error" th:if="${error}">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span th:text="${error}">Error.</span>
+        </div>
+
+        <form th:action="@{/nueva-autorizacion/paso3}" method="post" id="formPaso3">
+            <input type="hidden" name="accion" id="accionInput" value="seleccionar"/>
+
+            <div class="selector-grupo">
+                <label for="idVia">Vía de acceso existente</label>
+                <select name="idVia" id="idVia">
+                    <option value="">— Selecciona una vía de acceso —</option>
+                    <option th:each="v : ${vias}"
+                            th:value="${v.id}"
+                            th:text="${v.id} + ' — ' + ${v.desViaAcceso}"
+                            th:selected="${v.id == viaSeleccionada}">
+                    </option>
+                </select>
+            </div>
+
+            <button type="button" class="toggle-crear" id="btnToggleCrear" onclick="toggleCrear()">
+                <i class="fa-solid fa-plus"></i> Crear nueva vía de acceso
+            </button>
+
+            <div class="separador" id="separador" style="display:none;">O CREAR NUEVA</div>
+
+            <div class="crear-nuevo" id="crearNuevo">
+                <h4><i class="fa-solid fa-pen-to-square"></i> Nueva vía de acceso</h4>
+                <div class="selector-grupo">
+                    <label for="nuevoId">ID (máx. 3 caracteres)</label>
+                    <input type="text" name="nuevoId" id="nuevoId" maxlength="3" placeholder="Ej: V01"/>
+                </div>
+                <div class="selector-grupo">
+                    <label for="nuevaDes">Descripción</label>
+                    <input type="text" name="nuevaDes" id="nuevaDes" maxlength="500" placeholder="Descripción de la vía de acceso"/>
+                </div>
+            </div>
+
+            <div class="wizard-actions">
+                <a th:href="@{/nueva-autorizacion/paso2}" class="btn-secondary">
+                    <i class="fa-solid fa-arrow-left"></i> Atrás
+                </a>
+                <button type="submit" class="btn-primary" onclick="prepararEnvio()">
+                    <i class="fa-solid fa-arrow-right"></i> Siguiente
+                </button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="wizard-footer">
+    Administración General del Estado — SAGE v1.0
+</footer>
+
+<script>
+    let modoCrear = false;
+
+    function toggleCrear() {
+        modoCrear = !modoCrear;
+        const crearDiv = document.getElementById('crearNuevo');
+        const separador = document.getElementById('separador');
+        const btn = document.getElementById('btnToggleCrear');
+        const select = document.getElementById('idVia');
+
+        crearDiv.classList.toggle('visible', modoCrear);
+        separador.style.display = modoCrear ? 'flex' : 'none';
+
+        if (modoCrear) {
+            btn.innerHTML = '<i class="fa-solid fa-times"></i> Cancelar';
+            select.disabled = true;
+            select.value = '';
+        } else {
+            btn.innerHTML = '<i class="fa-solid fa-plus"></i> Crear nueva vía de acceso';
+            select.disabled = false;
+        }
+    }
+
+    function prepararEnvio() {
+        document.getElementById('accionInput').value = modoCrear ? 'crear' : 'seleccionar';
+    }
+</script>
+
+</body>
+</html>

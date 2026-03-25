@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head>
+    <meta charset="UTF-8"/>
+    <title>SAGE — Nueva Autorización: Datos</title>
+    <link rel="stylesheet" th:href="@{/css/wizard.css}"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+	<link rel="stylesheet" th:href="@{/css/navbar.css}"/>
+    <style>
+        .selector-grupo {
+            margin-bottom: 20px;
+        }
+        .selector-grupo label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 6px;
+        }
+        .selector-grupo input[type="text"],
+        .selector-grupo input[type="number"],
+        .selector-grupo select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #c8d8e8;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            color: #1a1a1a;
+            background-color: #f8fbff;
+            transition: border-color 0.2s;
+        }
+        .selector-grupo input:focus,
+        .selector-grupo select:focus {
+            outline: none;
+            border-color: #005EA5;
+            background-color: white;
+        }
+        .selector-grupo .hint {
+            font-size: 0.75rem;
+            color: #999;
+            margin-top: 4px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 20px;
+        }
+        .form-grid .full {
+            grid-column: 1 / -1;
+        }
+        .sn-grupo {
+            display: flex;
+            gap: 16px;
+        }
+        .sn-grupo label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 20px;
+        }
+        .breadcrumb span.activo {
+            color: #005EA5;
+            font-weight: 600;
+        }
+        .badge-seleccion {
+            background-color: #e8f0f8;
+            border: 1px solid #c8d8e8;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 0.85rem;
+            color: #005EA5;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .seccion-titulo {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #005EA5;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 24px 0 12px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #e8f0f8;
+        }
+    </style>
+</head>
+<body>
+
+<nav th:replace="~{fragments/navbar :: navbar('nueva-autorizacion')}"></nav>
+
+<!-- BARRA DE PROGRESO -->
+<div class="wizard-progress">
+    <div class="progress-steps">
+        <div class="step completado">
+            <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+            <div class="step-label">Modelo</div>
+        </div>
+        <div class="step completado">
+            <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+            <div class="step-label">Permiso</div>
+        </div>
+        <div class="step completado">
+            <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+            <div class="step-label">Vía de Acceso</div>
+        </div>
+        <div class="step activo">
+            <div class="step-circle">4</div>
+            <div class="step-label">Datos</div>
+        </div>
+        <div class="step">
+            <div class="step-circle">5</div>
+            <div class="step-label">Confirmar</div>
+        </div>
+    </div>
+</div>
+
+<!-- CONTENIDO -->
+<main class="wizard-body">
+    <div class="wizard-card">
+
+        <div class="breadcrumb">
+            <i class="fa-solid fa-plus-circle"></i>
+            <span>Nueva Autorización</span>
+            <i class="fa-solid fa-chevron-right"></i>
+            <span class="activo">Paso 4 — Datos</span>
+        </div>
+
+        <h2><i class="fa-solid fa-file-pen"></i> Datos de la Autorización</h2>
+        <p class="subtitulo">Rellena los datos específicos de la nueva autorización.</p>
+
+        <!-- Selecciones anteriores -->
+        <div class="badge-seleccion">
+            <i class="fa-solid fa-table"></i>
+            Modelo: <strong th:text="${idModelo}">—</strong>
+            <a th:href="@{/nueva-autorizacion/paso1}" style="margin-left:auto; font-size:0.78rem;">
+                <i class="fa-solid fa-pen"></i> Cambiar
+            </a>
+        </div>
+        <div class="badge-seleccion">
+            <i class="fa-solid fa-id-card"></i>
+            Permiso: <strong th:text="${idPermiso}">—</strong>
+            <a th:href="@{/nueva-autorizacion/paso2}" style="margin-left:auto; font-size:0.78rem;">
+                <i class="fa-solid fa-pen"></i> Cambiar
+            </a>
+        </div>
+        <div class="badge-seleccion">
+            <i class="fa-solid fa-road"></i>
+            Vía de Acceso: <strong th:text="${idVia}">—</strong>
+            <a th:href="@{/nueva-autorizacion/paso3}" style="margin-left:auto; font-size:0.78rem;">
+                <i class="fa-solid fa-pen"></i> Cambiar
+            </a>
+        </div>
+
+        <!-- Error -->
+        <div class="alerta-error" th:if="${error}">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span th:text="${error}">Error.</span>
+        </div>
+
+        <form th:action="@{/nueva-autorizacion/paso4}" method="post">
+
+            <!-- Identificación -->
+            <div class="seccion-titulo"><i class="fa-solid fa-fingerprint"></i> Identificación</div>
+            <div class="form-grid">
+                <div class="selector-grupo full">
+                    <label for="codMeyss">Código MEYSS <span style="color:red">*</span></label>
+                    <input type="text" name="codMeyss" id="codMeyss" maxlength="6"
+                           placeholder="Ej: A00001"
+                           th:value="${na_codMeyss}" required/>
+                    <div class="hint">Máximo 6 caracteres. Es el identificador único de la autorización.</div>
+                </div>
+            </div>
+
+            <!-- Plazo -->
+            <div class="seccion-titulo"><i class="fa-solid fa-clock"></i> Plazo de validez</div>
+            <div class="form-grid">
+                <div class="selector-grupo">
+                    <label for="numPlazo">Número de plazo</label>
+                    <input type="number" name="numPlazo" id="numPlazo" min="1"
+                           placeholder="Ej: 3"
+                           th:value="${na_numPlazo}"/>
+                </div>
+                <div class="selector-grupo">
+                    <label for="tipoPlazo">Tipo de plazo</label>
+                    <select name="tipoPlazo" id="tipoPlazo">
+                        <option value="">— Selecciona —</option>
+                        <option value="M" th:selected="${na_tipoPlazo == 'M'}">M — Meses</option>
+                        <option value="D" th:selected="${na_tipoPlazo == 'D'}">D — Días</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Silencio y duración -->
+            <div class="seccion-titulo"><i class="fa-solid fa-gavel"></i> Resolución</div>
+            <div class="form-grid">
+                <div class="selector-grupo">
+                    <label for="silencio">Silencio administrativo</label>
+                    <select name="silencio" id="silencio">
+                        <option value="">— Selecciona —</option>
+                        <option value="P" th:selected="${na_silencio == 'P'}">P — Positivo</option>
+                        <option value="N" th:selected="${na_silencio == 'N'}">N — Negativo</option>
+                    </select>
+                </div>
+                <div class="selector-grupo">
+                    <label for="duracion">Duración</label>
+                    <select name="duracion" id="duracion">
+                        <option value="">— Selecciona —</option>
+                        <option value="DE" th:selected="${na_duracion == 'DE'}">DE — Determinada</option>
+                        <option value="IN" th:selected="${na_duracion == 'IN'}">IN — Indeterminada</option>
+                        <option th:each="i : ${#numbers.sequence(1, 12)}"
+                                th:value="${#strings.toString(i).length() == 1 ? '0' + i : i}"
+                                th:text="${#strings.toString(i).length() == 1 ? '0' + i : i} + ' meses'"
+                                th:selected="${na_duracion == (#strings.toString(i).length() == 1 ? '0' + i : i)}">
+                        </option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Tasas -->
+            <div class="seccion-titulo"><i class="fa-solid fa-receipt"></i> Tasas</div>
+            <div class="form-grid">
+                <div class="selector-grupo">
+                    <label for="tasa052">Epígrafe Tasa 052</label>
+                    <input type="text" name="tasa052" id="tasa052" maxlength="9"
+                           placeholder="Ej: 052000001"
+                           th:value="${na_tasa052}"/>
+                </div>
+                <div class="selector-grupo">
+                    <label for="tasa062">Epígrafe Tasa 062</label>
+                    <input type="text" name="tasa062" id="tasa062" maxlength="9"
+                           placeholder="Ej: 062000001"
+                           th:value="${na_tasa062}"/>
+                </div>
+            </div>
+
+            <!-- Condiciones -->
+            <div class="seccion-titulo"><i class="fa-solid fa-list-check"></i> Condiciones</div>
+            <div class="form-grid">
+                <div class="selector-grupo">
+                    <label>Dos veces SMI</label>
+                    <div class="sn-grupo">
+                        <label>
+                            <input type="radio" name="dosVecesSmi" value="S"
+                                   th:checked="${na_dosVecesSmi == 'S'}"/> Sí
+                        </label>
+                        <label>
+                            <input type="radio" name="dosVecesSmi" value="N"
+                                   th:checked="${na_dosVecesSmi == 'N' or na_dosVecesSmi == null}"/> No
+                        </label>
+                    </div>
+                </div>
+                <div class="selector-grupo">
+                    <label>Autoriza a trabajar</label>
+                    <div class="sn-grupo">
+                        <label>
+                            <input type="radio" name="autorizaTrabajar" value="S"
+                                   th:checked="${na_autorizaTrabajar == 'S'}"/> Sí
+                        </label>
+                        <label>
+                            <input type="radio" name="autorizaTrabajar" value="N"
+                                   th:checked="${na_autorizaTrabajar == 'N' or na_autorizaTrabajar == null}"/> No
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="wizard-actions">
+                <a th:href="@{/nueva-autorizacion/paso3}" class="btn-secondary">
+                    <i class="fa-solid fa-arrow-left"></i> Atrás
+                </a>
+                <button type="submit" class="btn-primary">
+                    <i class="fa-solid fa-arrow-right"></i> Revisar y confirmar
+                </button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="wizard-footer">
+    Administración General del Estado — SAGE v1.0
+</footer>
+
+</body>
+</html>

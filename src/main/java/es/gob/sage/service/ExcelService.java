@@ -111,7 +111,7 @@ public class ExcelService {
     // ─── CARGAR MODELOS ────────────────────────────────────────────────────────
 
     @Transactional
-    public void cargarModelos(String rutaExcel) throws Exception {
+    public int cargarModelos(String rutaExcel) throws Exception {
         Workbook workbook = WorkbookFactory.create(new FileInputStream(new File(rutaExcel)));
         List<Modelo> modelos = new ArrayList<>();
 
@@ -127,12 +127,13 @@ public class ExcelService {
         modeloRepository.saveAll(modelos);
         workbook.close();
         System.out.println("✅ Modelos cargados: " + modelos.size());
+        return modelos.size();
     }
 
     // ─── CARGAR PERMISOS ───────────────────────────────────────────────────────
 
     @Transactional
-    public void cargarPermisos(String rutaExcel) throws Exception {
+    public int cargarPermisos(String rutaExcel) throws Exception {
         Workbook workbook = WorkbookFactory.create(new FileInputStream(new File(rutaExcel)));
         Map<String, Permiso> permisos = new LinkedHashMap<>();
 
@@ -151,7 +152,7 @@ public class ExcelService {
                 p.setResidencia(normalizarSN(getCellString(fila, 18)));
                 p.setViaDefecto(getCellString(fila, 11));
                 p.setReglamento(getCellString(fila, 12));
-                permisos.put(id, p);  // sobreescribe duplicados
+                permisos.put(id, p);
             }
         }
 
@@ -159,12 +160,13 @@ public class ExcelService {
         permisoRepository.saveAll(permisos.values());
         workbook.close();
         System.out.println("✅ Permisos cargados: " + permisos.size());
+        return permisos.size();
     }
 
     // ─── CARGAR VÍAS DE ACCESO ─────────────────────────────────────────────────
 
     @Transactional
-    public void cargarViasAcceso(String rutaExcel) throws Exception {
+    public int cargarViasAcceso(String rutaExcel) throws Exception {
         Workbook workbook = WorkbookFactory.create(new FileInputStream(new File(rutaExcel)));
         Map<String, ViaAcceso> vias = new LinkedHashMap<>();
 
@@ -186,12 +188,13 @@ public class ExcelService {
         viaAccesoRepository.saveAll(vias.values());
         workbook.close();
         System.out.println("✅ Vías de acceso cargadas: " + vias.size());
+        return vias.size();
     }
 
     // ─── CARGAR AUTORIZACIONES ─────────────────────────────────────────────────
 
     @Transactional
-    public void cargarAutorizaciones(String rutaExcel) throws Exception {
+    public int cargarAutorizaciones(String rutaExcel) throws Exception {
         Workbook workbook = WorkbookFactory.create(new FileInputStream(new File(rutaExcel)));
         List<Autorizacion> autorizaciones = new ArrayList<>();
 
@@ -230,5 +233,6 @@ public class ExcelService {
         autorizacionRepository.saveAll(autorizaciones);
         workbook.close();
         System.out.println("✅ Autorizaciones cargadas: " + autorizaciones.size());
+        return autorizaciones.size();
     }
 }

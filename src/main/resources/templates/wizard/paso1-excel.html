@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head>
+    <meta charset="UTF-8"/>
+    <title>SAGE — Paso 1: Cargar Excel</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}"/>
+    <link rel="stylesheet" th:href="@{/css/wizard.css}"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+
+<nav th:replace="~{fragments/navbar :: navbar('carga-masiva')}"></nav>
+
+<div class="wizard-progress">
+    <div class="progress-steps">
+        <div class="step activo">
+            <div class="step-circle">1</div>
+            <div class="step-label">Cargar Excel</div>
+        </div>
+        <div class="step">
+            <div class="step-circle">2</div>
+            <div class="step-label">Selección</div>
+        </div>
+        <div class="step">
+            <div class="step-circle">3</div>
+            <div class="step-label">Modelos</div>
+        </div>
+        <div class="step">
+            <div class="step-circle">4</div>
+            <div class="step-label">Permisos</div>
+        </div>
+        <div class="step">
+            <div class="step-circle">5</div>
+            <div class="step-label">Vías de Acceso</div>
+        </div>
+        <div class="step">
+            <div class="step-circle">6</div>
+            <div class="step-label">Autorizaciones</div>
+        </div>
+    </div>
+</div>
+
+<main class="wizard-body">
+    <div class="wizard-card">
+        <h2><i class="fa-solid fa-file-excel"></i> Cargar fichero Excel</h2>
+        <p class="subtitulo">Selecciona el fichero Excel con los datos de extranjería para iniciar el proceso de carga.</p>
+
+        <div class="alerta-error" th:if="${error}">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span th:text="${error}">Error al subir el fichero.</span>
+        </div>
+
+        <form th:action="@{/wizard/paso1}" method="post" enctype="multipart/form-data">
+            <div class="upload-area" id="uploadArea">
+                <label for="fileInput">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <p><strong>Haz clic para seleccionar</strong> o arrastra el fichero aquí</p>
+                    <p style="margin-top:8px; font-size:0.8rem; color:#888;">Formatos admitidos: .xlsx, .xls</p>
+                    <p id="nombreFichero" style="margin-top:12px; color:#005EA5; font-weight:600;"></p>
+                </label>
+                <input type="file" id="fileInput" name="file" accept=".xlsx,.xls" required/>
+            </div>
+            <div class="wizard-actions">
+                <button type="submit" class="btn-primary">
+                    <i class="fa-solid fa-arrow-right"></i> Siguiente
+                </button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer class="wizard-footer">Administración General del Estado — SAGE v1.0</footer>
+
+<script>
+    document.getElementById('fileInput').addEventListener('change', function () {
+        document.getElementById('nombreFichero').textContent = this.files[0] ? this.files[0].name : '';
+    });
+    const area = document.getElementById('uploadArea');
+    area.addEventListener('dragover', e => { e.preventDefault(); area.style.borderColor = '#005EA5'; });
+    area.addEventListener('dragleave', () => { area.style.borderColor = '#b0c4d8'; });
+    area.addEventListener('drop', e => {
+        e.preventDefault();
+        area.style.borderColor = '#b0c4d8';
+        const file = e.dataTransfer.files[0];
+        if (file) {
+            document.getElementById('fileInput').files = e.dataTransfer.files;
+            document.getElementById('nombreFichero').textContent = file.name;
+        }
+    });
+</script>
+</body>
+</html>

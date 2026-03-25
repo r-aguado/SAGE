@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head>
+    <meta charset="UTF-8"/>
+    <title>SAGE — Nueva Autorización: Confirmar</title>
+    <link rel="stylesheet" th:href="@{/css/wizard.css}"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+	<link rel="stylesheet" th:href="@{/css/navbar.css}"/>
+    <style>
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 20px;
+        }
+        .breadcrumb span.activo {
+            color: #005EA5;
+            font-weight: 600;
+        }
+        .resumen-seccion {
+            margin-bottom: 24px;
+        }
+        .resumen-seccion-titulo {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #005EA5;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #e8f0f8;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .resumen-fila {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.88rem;
+        }
+        .resumen-fila:last-child {
+            border-bottom: none;
+        }
+        .resumen-fila .clave {
+            color: #666;
+            font-weight: 500;
+        }
+        .resumen-fila .valor {
+            color: #1a1a1a;
+            font-weight: 600;
+            text-align: right;
+        }
+        .resumen-fila .valor.vacio {
+            color: #bbb;
+            font-weight: 400;
+            font-style: italic;
+        }
+        .badge-cambiar {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.75rem;
+            color: #005EA5;
+            text-decoration: none;
+            margin-left: 8px;
+            opacity: 0.7;
+        }
+        .badge-cambiar:hover {
+            opacity: 1;
+        }
+        .aviso-confirmacion {
+            background-color: #fff8e1;
+            border: 1px solid #ffe082;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 0.85rem;
+            color: #795548;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<nav th:replace="~{fragments/navbar :: navbar('nueva-autorizacion')}"></nav>
+
+<!-- BARRA DE PROGRESO -->
+<div class="wizard-progress">
+    <div class="progress-steps">
+        <div class="step completado">
+            <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+            <div class="step-label">Modelo</div>
+        </div>
+        <div class="step completado">
+            <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+            <div class="step-label">Permiso</div>
+        </div>
+        <div class="step completado">
+            <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+            <div class="step-label">Vía de Acceso</div>
+        </div>
+        <div class="step completado">
+            <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+            <div class="step-label">Datos</div>
+        </div>
+        <div class="step activo">
+            <div class="step-circle">5</div>
+            <div class="step-label">Confirmar</div>
+        </div>
+    </div>
+</div>
+
+<!-- CONTENIDO -->
+<main class="wizard-body">
+    <div class="wizard-card">
+
+        <div class="breadcrumb">
+            <i class="fa-solid fa-plus-circle"></i>
+            <span>Nueva Autorización</span>
+            <i class="fa-solid fa-chevron-right"></i>
+            <span class="activo">Paso 5 — Confirmar</span>
+        </div>
+
+        <h2><i class="fa-solid fa-clipboard-check"></i> Resumen y confirmación</h2>
+        <p class="subtitulo">Revisa los datos antes de guardar la autorización en la base de datos.</p>
+
+        <!-- Error -->
+        <div class="alerta-error" th:if="${error}">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span th:text="${error}">Error.</span>
+        </div>
+
+        <!-- Aviso -->
+        <div class="aviso-confirmacion">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            Una vez confirmado, la autorización se guardará en la base de datos. Puedes volver atrás para modificar cualquier dato.
+        </div>
+
+        <!-- Sección: Referencias -->
+        <div class="resumen-seccion">
+            <div class="resumen-seccion-titulo">
+                <i class="fa-solid fa-link"></i> Referencias
+            </div>
+            <div class="resumen-fila">
+                <span class="clave">
+                    Modelo
+                    <a th:href="@{/nueva-autorizacion/paso1}" class="badge-cambiar">
+                        <i class="fa-solid fa-pen"></i> cambiar
+                    </a>
+                </span>
+                <span class="valor" th:text="${idModelo} + ' — ' + ${desModelo}">—</span>
+            </div>
+            <div class="resumen-fila">
+                <span class="clave">
+                    Permiso
+                    <a th:href="@{/nueva-autorizacion/paso2}" class="badge-cambiar">
+                        <i class="fa-solid fa-pen"></i> cambiar
+                    </a>
+                </span>
+                <span class="valor" th:text="${idPermiso} + ' — ' + ${desPermiso}">—</span>
+            </div>
+            <div class="resumen-fila">
+                <span class="clave">
+                    Vía de Acceso
+                    <a th:href="@{/nueva-autorizacion/paso3}" class="badge-cambiar">
+                        <i class="fa-solid fa-pen"></i> cambiar
+                    </a>
+                </span>
+                <span class="valor" th:text="${idVia} + ' — ' + ${desVia}">—</span>
+            </div>
+        </div>
+
+        <!-- Sección: Identificación -->
+        <div class="resumen-seccion">
+            <div class="resumen-seccion-titulo">
+                <i class="fa-solid fa-fingerprint"></i> Identificación
+            </div>
+            <div class="resumen-fila">
+                <span class="clave">Código MEYSS</span>
+                <span class="valor" th:text="${codMeyss}">—</span>
+            </div>
+        </div>
+
+        <!-- Sección: Plazo -->
+        <div class="resumen-seccion">
+            <div class="resumen-seccion-titulo">
+                <i class="fa-solid fa-clock"></i> Plazo de validez
+            </div>
+            <div class="resumen-fila">
+                <span class="clave">Número de plazo</span>
+                <span class="valor" th:text="${numPlazo != null ? numPlazo : '—'}"
+                      th:classappend="${numPlazo == null ? ' vacio' : ''}">—</span>
+            </div>
+            <div class="resumen-fila">
+                <span class="clave">Tipo de plazo</span>
+                <span class="valor"
+                      th:text="${tipoPlazo == 'M' ? 'M — Meses' : (tipoPlazo == 'D' ? 'D — Días' : '—')}"
+                      th:classappend="${tipoPlazo == null ? ' vacio' : ''}">—</span>
+            </div>
+        </div>
+
+        <!-- Sección: Resolución -->
+        <div class="resumen-seccion">
+            <div class="resumen-seccion-titulo">
+                <i class="fa-solid fa-gavel"></i> Resolución
+            </div>
+            <div class="resumen-fila">
+                <span class="clave">Silencio administrativo</span>
+                <span class="valor"
+                      th:text="${silencio == 'P' ? 'P — Positivo' : (silencio == 'N' ? 'N — Negativo' : '—')}"
+                      th:classappend="${silencio == null ? ' vacio' : ''}">—</span>
+            </div>
+            <div class="resumen-fila">
+                <span class="clave">Duración</span>
+                <span class="valor" th:text="${duracion != null ? duracion : '—'}"
+                      th:classappend="${duracion == null ? ' vacio' : ''}">—</span>
+            </div>
+        </div>
+
+        <!-- Sección: Tasas -->
+        <div class="resumen-seccion">
+            <div class="resumen-seccion-titulo">
+                <i class="fa-solid fa-receipt"></i> Tasas
+            </div>
+            <div class="resumen-fila">
+                <span class="clave">Epígrafe Tasa 052</span>
+                <span class="valor" th:text="${tasa052 != null ? tasa052 : '—'}"
+                      th:classappend="${tasa052 == null ? ' vacio' : ''}">—</span>
+            </div>
+            <div class="resumen-fila">
+                <span class="clave">Epígrafe Tasa 062</span>
+                <span class="valor" th:text="${tasa062 != null ? tasa062 : '—'}"
+                      th:classappend="${tasa062 == null ? ' vacio' : ''}">—</span>
+            </div>
+        </div>
+
+        <!-- Sección: Condiciones -->
+        <div class="resumen-seccion">
+            <div class="resumen-seccion-titulo">
+                <i class="fa-solid fa-list-check"></i> Condiciones
+            </div>
+            <div class="resumen-fila">
+                <span class="clave">Dos veces SMI</span>
+                <span class="valor" th:text="${dosVecesSmi == 'S' ? 'Sí' : 'No'}">—</span>
+            </div>
+            <div class="resumen-fila">
+                <span class="clave">Autoriza a trabajar</span>
+                <span class="valor" th:text="${autorizaTrabajar == 'S' ? 'Sí' : 'No'}">—</span>
+            </div>
+        </div>
+
+        <!-- Acciones -->
+        <form th:action="@{/nueva-autorizacion/paso5}" method="post">
+            <div class="wizard-actions">
+                <a th:href="@{/nueva-autorizacion/paso4}" class="btn-secondary">
+                    <i class="fa-solid fa-arrow-left"></i> Atrás
+                </a>
+                <button type="submit" class="btn-primary" id="btnConfirmar">
+                    <i class="fa-solid fa-floppy-disk"></i> Guardar autorización
+                </button>
+            </div>
+        </form>
+
+    </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="wizard-footer">
+    Administración General del Estado — SAGE v1.0
+</footer>
+
+<script>
+    document.querySelector('form').addEventListener('submit', function () {
+        const btn = document.getElementById('btnConfirmar');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
+    });
+</script>
+
+</body>
+</html>

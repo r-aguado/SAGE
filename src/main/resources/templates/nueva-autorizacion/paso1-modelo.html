@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head>
+    <meta charset="UTF-8"/>
+    <title>SAGE — Nueva Autorización: Modelo</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}"/>
+    <link rel="stylesheet" th:href="@{/css/wizard.css}"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        .selector-grupo { margin-bottom: 24px; }
+        .selector-grupo label { display: block; font-size: 0.85rem; font-weight: 600; color: #444; margin-bottom: 6px; }
+        .selector-grupo select, .selector-grupo input[type="text"] { width: 100%; padding: 10px 14px; border: 1.5px solid #c8d8e8; border-radius: 8px; font-size: 0.9rem; font-family: 'Inter', sans-serif; color: #1a1a1a; background-color: #f8fbff; transition: border-color 0.2s; }
+        .selector-grupo select:focus, .selector-grupo input[type="text"]:focus { outline: none; border-color: #005EA5; background-color: white; }
+        .separador { display: flex; align-items: center; gap: 12px; margin: 24px 0; color: #999; font-size: 0.8rem; font-weight: 600; }
+        .separador::before, .separador::after { content: ''; flex: 1; height: 1px; background-color: #ddd; }
+        .crear-nuevo { background-color: #f8fbff; border: 1.5px dashed #c8d8e8; border-radius: 10px; padding: 20px; display: none; }
+        .crear-nuevo.visible { display: block; }
+        .crear-nuevo h4 { font-size: 0.9rem; color: #005EA5; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .toggle-crear { background: none; border: 2px solid #005EA5; color: #005EA5; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s; margin-top: 10px; }
+        .toggle-crear:hover { background-color: #e8f0f8; }
+        .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #888; margin-bottom: 20px; }
+        .breadcrumb span.activo { color: #005EA5; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<nav th:replace="~{fragments/navbar :: navbar('nueva-autorizacion')}"></nav>
+
+<div class="wizard-progress">
+    <div class="progress-steps">
+        <div class="step activo"><div class="step-circle">1</div><div class="step-label">Modelo</div></div>
+        <div class="step"><div class="step-circle">2</div><div class="step-label">Permiso</div></div>
+        <div class="step"><div class="step-circle">3</div><div class="step-label">Vía de Acceso</div></div>
+        <div class="step"><div class="step-circle">4</div><div class="step-label">Datos</div></div>
+        <div class="step"><div class="step-circle">5</div><div class="step-label">Confirmar</div></div>
+    </div>
+</div>
+
+<main class="wizard-body">
+    <div class="wizard-card">
+        <div class="breadcrumb">
+            <i class="fa-solid fa-plus-circle"></i>
+            <span>Nueva Autorización</span>
+            <i class="fa-solid fa-chevron-right"></i>
+            <span class="activo">Paso 1 — Modelo</span>
+        </div>
+        <h2><i class="fa-solid fa-table"></i> Seleccionar Modelo</h2>
+        <p class="subtitulo">Selecciona un modelo existente o crea uno nuevo para esta autorización.</p>
+        <div class="alerta-error" th:if="${error}">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span th:text="${error}">Error.</span>
+        </div>
+        <form th:action="@{/nueva-autorizacion/paso1}" method="post" id="formPaso1">
+            <input type="hidden" name="accion" id="accionInput" value="seleccionar"/>
+            <div class="selector-grupo">
+                <label for="idModelo">Modelo existente</label>
+                <select name="idModelo" id="idModelo">
+                    <option value="">— Selecciona un modelo —</option>
+                    <option th:each="m : ${modelos}" th:value="${m.id}" th:text="${m.id} + ' — ' + ${m.desModelo}" th:selected="${m.id == modeloSeleccionado}"></option>
+                </select>
+            </div>
+            <button type="button" class="toggle-crear" id="btnToggleCrear" onclick="toggleCrear()">
+                <i class="fa-solid fa-plus"></i> Crear nuevo modelo
+            </button>
+            <div class="separador" id="separador" style="display:none;">O CREAR NUEVO</div>
+            <div class="crear-nuevo" id="crearNuevo">
+                <h4><i class="fa-solid fa-pen-to-square"></i> Nuevo modelo</h4>
+                <div class="selector-grupo">
+                    <label for="nuevoId">ID (máx. 4 caracteres)</label>
+                    <input type="text" name="nuevoId" id="nuevoId" maxlength="4" placeholder="Ej: A001"/>
+                </div>
+                <div class="selector-grupo">
+                    <label for="nuevoNombre">Descripción</label>
+                    <input type="text" name="nuevoNombre" id="nuevoNombre" maxlength="300" placeholder="Descripción del modelo"/>
+                </div>
+            </div>
+            <div class="wizard-actions">
+                <a th:href="@{/dashboard}" class="btn-secondary"><i class="fa-solid fa-house"></i> Dashboard</a>
+                <button type="submit" class="btn-primary" onclick="prepararEnvio()"><i class="fa-solid fa-arrow-right"></i> Siguiente</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer class="wizard-footer">Administración General del Estado — SAGE v1.0</footer>
+
+<script>
+    let modoCrear = false;
+    function toggleCrear() {
+        modoCrear = !modoCrear;
+        document.getElementById('crearNuevo').classList.toggle('visible', modoCrear);
+        document.getElementById('separador').style.display = modoCrear ? 'flex' : 'none';
+        document.getElementById('idModelo').disabled = modoCrear;
+        if (modoCrear) { document.getElementById('idModelo').value = ''; }
+        document.getElementById('btnToggleCrear').innerHTML = modoCrear
+            ? '<i class="fa-solid fa-times"></i> Cancelar'
+            : '<i class="fa-solid fa-plus"></i> Crear nuevo modelo';
+    }
+    function prepararEnvio() {
+        document.getElementById('accionInput').value = modoCrear ? 'crear' : 'seleccionar';
+    }
+</script>
+</body>
+</html>

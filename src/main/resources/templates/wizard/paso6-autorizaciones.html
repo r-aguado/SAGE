@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head>
+    <meta charset="UTF-8"/>
+    <title>SAGE — Paso 6: Cargar Autorizaciones</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}"/>
+    <link rel="stylesheet" th:href="@{/css/wizard.css}"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+
+<nav th:replace="~{fragments/navbar :: navbar('carga-masiva')}"></nav>
+
+<div class="wizard-progress">
+    <div class="progress-steps">
+        <div class="step completado"><div class="step-circle"><i class="fa-solid fa-check"></i></div><div class="step-label">Cargar Excel</div></div>
+        <div class="step completado"><div class="step-circle"><i class="fa-solid fa-check"></i></div><div class="step-label">Selección</div></div>
+        <div class="step completado"><div class="step-circle"><i class="fa-solid fa-check"></i></div><div class="step-label">Modelos</div></div>
+        <div class="step completado"><div class="step-circle"><i class="fa-solid fa-check"></i></div><div class="step-label">Permisos</div></div>
+        <div class="step completado"><div class="step-circle"><i class="fa-solid fa-check"></i></div><div class="step-label">Vías de Acceso</div></div>
+        <div class="step activo"><div class="step-circle">6</div><div class="step-label">Autorizaciones</div></div>
+    </div>
+</div>
+
+<main class="wizard-body">
+    <div class="wizard-card">
+        <h2><i class="fa-solid fa-stamp"></i> Cargar Autorizaciones</h2>
+        <p class="subtitulo">Último paso. Se cargarán todas las autorizaciones desde el fichero Excel.</p>
+        <div class="excel-info">
+            <i class="fa-solid fa-file-excel"></i>
+            <span>Fichero cargado: <strong th:text="${excelNombre}">fichero.xlsx</strong></span>
+        </div>
+        <div class="alerta-ok" th:if="${viasOk}">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Vías de acceso cargadas correctamente: <strong th:text="${viasOk}">0</strong> registros.</span>
+        </div>
+        <div class="alerta-error" th:if="${error}">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span th:text="${error}">Error al cargar las autorizaciones.</span>
+        </div>
+        <p style="font-size:0.9rem; color:#444; margin-bottom:24px;">
+            Al pulsar <strong>Cargar Autorizaciones</strong>, se borrarán las autorizaciones existentes y se insertarán las nuevas. Este proceso puede tardar unos segundos.
+        </p>
+        <form th:action="@{/wizard/paso6}" method="post">
+            <div class="wizard-actions">
+                <a th:href="@{/wizard/paso5}" class="btn-secondary"><i class="fa-solid fa-arrow-left"></i> Atrás</a>
+                <button type="submit" class="btn-primary" id="btnCargar"><i class="fa-solid fa-database"></i> Cargar Autorizaciones</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer class="wizard-footer">Administración General del Estado — SAGE v1.0</footer>
+
+<script>
+    document.querySelector('form').addEventListener('submit', function () {
+        const btn = document.getElementById('btnCargar');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Cargando...';
+    });
+</script>
+</body>
+</html>
